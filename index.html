@@ -1,0 +1,655 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#0d1117">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>FUT Pack Opener</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar">
+    <button id="logo-home-btn" class="logo" type="button" title="На главный экран">
+      FUT <span>PACK OPENER</span>
+    </button>
+
+    <div class="wallet">
+      <span>Монеты: <strong id="coins-display">1500</strong></span>
+      <button id="add-coins-btn" class="btn-small" title="Добавить монеты для теста">+1000</button>
+      <button id="reset-state-btn" class="btn-ghost" title="Сбросить монеты, клуб, состав и историю">Сброс</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Главная страница -->
+    <section id="tab-home" class="tab-panel active">
+      <div class="home-hero">
+        <div class="home-hero-main">
+          <span class="home-eyebrow">Ultimate Club Hub • Season 26</span>
+          <h1>Собери команду мечты и покори Кубок вызова</h1>
+          <p id="home-hero-subtitle" class="home-lead">
+            Открывайте паки с редкими карточками TOTW и Icon, настраивайте тактику и сыгранность состава и побеждайте в матчах.
+          </p>
+
+          <div class="home-nav-grid" aria-label="Навигация по разделам игры">
+            <button id="home-cta-packs" class="home-nav-card" type="button">
+              <span class="home-nav-title">Паки</span>
+              <span class="home-nav-desc">Открытие паков и гарантированный обмен</span>
+            </button>
+            <button id="home-cta-club" class="home-nav-card" type="button">
+              <span class="home-nav-title">Мой клуб</span>
+              <span class="home-nav-desc">Состав, тактика, сыгранность и коллекция</span>
+            </button>
+            <button id="home-cta-matches" class="home-nav-card" type="button">
+              <span class="home-nav-title">Матчи</span>
+              <span class="home-nav-desc">Матчи по сложности и мини-турнир</span>
+            </button>
+            <button id="home-cta-stats" class="home-nav-card" type="button">
+              <span class="home-nav-title">Статистика</span>
+              <span class="home-nav-desc">Результаты встреч, голы и топ-карты</span>
+            </button>
+          </div>
+
+          <div class="home-kpi-strip">
+            <div class="home-kpi-item">
+              <span class="home-kpi-label">Баланс</span>
+              <strong id="home-kpi-coins" class="home-kpi-gold">1500</strong>
+            </div>
+            <div class="home-kpi-item">
+              <span class="home-kpi-label">Рейтинг (OVR)</span>
+              <strong id="home-kpi-ovr">0</strong>
+            </div>
+            <div class="home-kpi-item">
+              <span class="home-kpi-label">Сыгранность</span>
+              <strong id="home-kpi-chem">0 / 33</strong>
+            </div>
+            <div class="home-kpi-item">
+              <span class="home-kpi-label">Коллекция</span>
+              <strong id="home-kpi-collection">0%</strong>
+            </div>
+            <div class="home-kpi-item">
+              <span class="home-kpi-label">Процент побед</span>
+              <strong id="home-kpi-winrate">0%</strong>
+            </div>
+          </div>
+        </div>
+
+        <div class="home-hero-showcase" aria-label="Лучшая карточка клуба">
+          <span class="home-showcase-tag">Звезда клуба</span>
+          <div id="home-star-card-slot" class="home-star-card-slot"></div>
+          <span id="home-star-card-caption" class="home-showcase-caption">
+            Откройте первый пак, чтобы получить лидера команды
+          </span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Раздел: Паки и гарантированный обмен -->
+    <section id="tab-packs" class="tab-panel">
+      <div class="subpage-topbar">
+        <button class="btn-ghost subpage-back-btn" data-go-home type="button">← На главную</button>
+        <h2>Паки</h2>
+      </div>
+
+      <section class="packs-section">
+        <h2>Выберите пак</h2>
+        <div class="packs-grid">
+          <div class="pack-card pack-gold" data-pack="gold">
+            <div class="pack-visual-wrap">
+              <div class="pack-artwork" data-pack-art="gold" aria-hidden="true"></div>
+            </div>
+            <div class="pack-content">
+              <span class="pack-tag">Standard Pack</span>
+              <h3>Gold Pack</h3>
+              <p>3 игрока (от Rare Gold) • Шанс на топ-звезду и Walkout</p>
+              <button class="open-pack-btn" data-pack="gold">Открыть (450 монет)</button>
+            </div>
+          </div>
+
+          <div class="pack-card pack-mega" data-pack="mega">
+            <div class="pack-visual-wrap">
+              <div class="pack-artwork" data-pack-art="mega" aria-hidden="true"></div>
+            </div>
+            <div class="pack-content">
+              <span class="pack-tag">Special Edition</span>
+              <h3>Mega Special Pack</h3>
+              <p>3 игрока (от Rare Gold) • Повышенный шанс TOTW / Icon</p>
+              <button class="open-pack-btn" data-pack="mega">Открыть (1100 монет)</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="craft-section" aria-label="Гарантированный обмен за монеты">
+        <h2>Гарантированный обмен за монеты</h2>
+        <div class="craft-grid">
+          <div class="craft-card craft-totw" data-craft="totw">
+            <div class="pack-visual-wrap">
+              <div class="pack-artwork" data-pack-art="totw" aria-hidden="true"></div>
+            </div>
+            <div class="pack-content">
+              <span class="craft-tag">Team of the Week</span>
+              <h3>TOTW Guarantee</h3>
+              <p>1 случайный игрок редкости TOTW • Walkout</p>
+              <button class="craft-btn" data-craft="totw">Обменять (1600 монет)</button>
+            </div>
+          </div>
+
+          <div class="craft-card craft-icon" data-craft="icon">
+            <div class="pack-visual-wrap">
+              <div class="pack-artwork" data-pack-art="icon" aria-hidden="true"></div>
+            </div>
+            <div class="pack-content">
+              <span class="craft-tag">Legend Pick</span>
+              <h3>Icon Guarantee</h3>
+              <p>1 случайный игрок редкости Icon • Walkout</p>
+              <button class="craft-btn" data-craft="icon">Обменять (3200 монет)</button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </section>
+
+    <!-- Раздел: Мой клуб -->
+    <section id="tab-club" class="tab-panel">
+      <div id="club-hub-view" class="club-hub-view">
+        <div class="club-header">
+          <div>
+            <button class="btn-ghost club-back-btn" data-go-home type="button">← На главную</button>
+            <h2>Мой клуб</h2>
+            <p id="club-hub-summary" class="club-subtitle">Собрано 0 игроков • В составе 0 / 11</p>
+          </div>
+        </div>
+
+        <div class="club-hub-grid">
+          <button id="open-squad-subview-btn" class="club-hub-card club-hub-squad" type="button">
+            <div class="club-hub-top">
+              <span id="hub-formation-tag" class="club-hub-tag">Схема 4-3-3</span>
+              <span id="hub-squad-slots-pill" class="hub-pill">0 / 11 поз.</span>
+            </div>
+            <h3>Состав</h3>
+            <p>Расставьте 11 игроков на поле, выберите схему, настройте сыгранность и подготовьте команду к матчам</p>
+
+            <div class="hub-gauges-row">
+              <div class="radial-gauge" data-gauge="rating">
+                <svg class="radial-svg" viewBox="0 0 110 110" aria-hidden="true">
+                  <defs>
+                    <linearGradient id="grad-rating" x1="0%" y1="0%" x2="100%" y2="100%">
+                      <stop offset="0%" stop-color="#ffe066"/>
+                      <stop offset="100%" stop-color="#f59f00"/>
+                    </linearGradient>
+                  </defs>
+                  <circle class="radial-track" cx="55" cy="55" r="46"></circle>
+                  <circle id="hub-rating-ring" class="radial-progress rating-ring" cx="55" cy="55" r="46"></circle>
+                </svg>
+                <div class="radial-center">
+                  <strong id="hub-squad-ovr">0</strong>
+                  <span>OVR</span>
+                </div>
+                <div class="radial-caption">Рейтинг</div>
+              </div>
+
+              <div class="radial-gauge" data-gauge="chem">
+                <svg class="radial-svg" viewBox="0 0 110 110" aria-hidden="true">
+                  <defs>
+                    <linearGradient id="grad-chem" x1="0%" y1="0%" x2="100%" y2="100%">
+                      <stop offset="0%" stop-color="#58a6ff"/>
+                      <stop offset="100%" stop-color="#2ea043"/>
+                    </linearGradient>
+                  </defs>
+                  <circle class="radial-track" cx="55" cy="55" r="46"></circle>
+                  <circle id="hub-chem-ring" class="radial-progress chem-ring" cx="55" cy="55" r="46"></circle>
+                </svg>
+                <div class="radial-center">
+                  <strong id="hub-squad-chem">0</strong>
+                  <span>из 33</span>
+                </div>
+                <div class="radial-caption">Сыгранность</div>
+              </div>
+            </div>
+
+            <span class="club-hub-cta">Открыть состав →</span>
+          </button>
+
+          <button id="open-cards-subview-btn" class="club-hub-card club-hub-collection" type="button">
+            <div class="club-hub-top">
+              <span class="club-hub-tag">Коллекция</span>
+              <span id="hub-collection-total-pill" class="hub-pill">Карт: 0</span>
+            </div>
+            <h3>Коллекция</h3>
+            <p>Все полученные игроки клуба с фильтрами по позициям, редкости и быстрой продажей</p>
+
+            <div class="hub-collection-visual">
+              <div class="radial-gauge radial-gauge-lg">
+                <svg class="radial-svg" viewBox="0 0 120 120" aria-hidden="true">
+                  <defs>
+                    <linearGradient id="grad-collection" x1="0%" y1="0%" x2="100%" y2="100%">
+                      <stop offset="0%" stop-color="#3fb950"/>
+                      <stop offset="55%" stop-color="#58a6ff"/>
+                      <stop offset="100%" stop-color="#d2a8ff"/>
+                    </linearGradient>
+                  </defs>
+                  <circle class="radial-track" cx="60" cy="60" r="50"></circle>
+                  <circle id="hub-collection-ring" class="radial-progress collection-ring" cx="60" cy="60" r="50"></circle>
+                </svg>
+                <div class="radial-center">
+                  <strong id="hub-collection-pct">0%</strong>
+                  <span id="hub-collection-fraction">0 / 0</span>
+                </div>
+              </div>
+
+              <div class="rarity-breakdown">
+                <div class="rarity-bar-item">
+                  <div class="rarity-bar-head">
+                    <span>Rare Gold</span>
+                    <strong id="rarity-stat-gold">0 / 0</strong>
+                  </div>
+                  <div class="rarity-bar-track">
+                    <div id="rarity-fill-gold" class="rarity-bar-fill fill-gold"></div>
+                  </div>
+                </div>
+
+                <div class="rarity-bar-item">
+                  <div class="rarity-bar-head">
+                    <span>TOTW</span>
+                    <strong id="rarity-stat-totw">0 / 0</strong>
+                  </div>
+                  <div class="rarity-bar-track">
+                    <div id="rarity-fill-totw" class="rarity-bar-fill fill-totw"></div>
+                  </div>
+                </div>
+
+                <div class="rarity-bar-item">
+                  <div class="rarity-bar-head">
+                    <span>Icon</span>
+                    <strong id="rarity-stat-icon">0 / 0</strong>
+                  </div>
+                  <div class="rarity-bar-track">
+                    <div id="rarity-fill-icon" class="rarity-bar-fill fill-icon"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <span class="club-hub-cta">Открыть коллекцию →</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Подраздел 1: Сборка состава -->
+      <div id="club-squad-view" class="hidden">
+        <div class="squad-header">
+          <div>
+            <button id="back-from-squad-btn" class="btn-ghost club-back-btn" type="button">← Назад в Мой клуб</button>
+            <h2 id="squad-formation-title">Основной состав • Схема 4-3-3</h2>
+            <p class="club-subtitle">Нажмите на слот на поле, чтобы выбрать игрока из клуба</p>
+          </div>
+
+          <div class="squad-toolbar">
+            <label class="filter-group formation-picker">
+              <span>Тактическая схема</span>
+              <select id="formation-select" class="filter-select" aria-label="Выбор тактической схемы">
+                <option value="4-3-3">4-3-3 (Вингеры)</option>
+                <option value="4-4-2">4-4-2 (Классика)</option>
+                <option value="4-2-3-1">4-2-3-1 (Атака)</option>
+                <option value="3-5-2">3-5-2 (Контроль центра)</option>
+                <option value="5-3-2">5-3-2 (Надёжная оборона)</option>
+              </select>
+            </label>
+
+            <div class="squad-metrics">
+              <div class="metric-box">
+                <span class="metric-label">Рейтинг (OVR)</span>
+                <strong id="squad-rating" class="metric-value">0</strong>
+              </div>
+              <div class="metric-box">
+                <span class="metric-label">Сыгранность</span>
+                <strong id="squad-chem" class="metric-value">0 / 33</strong>
+              </div>
+              <div class="metric-box">
+                <span class="metric-label">Игроков на поле</span>
+                <strong id="squad-count" class="metric-value">0 / 11</strong>
+              </div>
+              <button id="auto-build-btn" class="btn-small" type="button">Автосборка</button>
+              <button id="clear-squad-btn" class="btn-ghost" type="button">Очистить поле</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="pitch-wrapper">
+          <div id="pitch" class="pitch" aria-label="Футбольное поле">
+            <div class="pitch-half-line"></div>
+            <div class="pitch-center-circle"></div>
+            <div class="pitch-box pitch-box-top"></div>
+            <div class="pitch-box pitch-box-bottom"></div>
+            <div id="pitch-slots" class="pitch-slots"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Подраздел 2: Просмотр всех карт -->
+      <div id="club-cards-view" class="hidden">
+        <div class="club-header">
+          <div>
+            <button id="back-from-cards-btn" class="btn-ghost club-back-btn" type="button">← Назад в Мой клуб</button>
+            <h2>Коллекция</h2>
+            <p id="club-summary" class="club-subtitle">Собрано 0 игроков</p>
+          </div>
+
+          <div class="club-filters">
+            <label class="filter-group">
+              <span>Линия / позиция</span>
+              <select id="filter-position" class="filter-select">
+                <option value="ALL">Все позиции</option>
+                <option value="GK">Вратари (GK)</option>
+                <option value="DEF">Защита (DEF)</option>
+                <option value="MID">Полузащита (MID)</option>
+                <option value="FWD">Атака (FWD)</option>
+              </select>
+            </label>
+
+            <label class="filter-group">
+              <span>Редкость</span>
+              <select id="filter-rarity" class="filter-select">
+                <option value="all">Все редкости</option>
+                <option value="rare_gold">Rare Gold</option>
+                <option value="totw">TOTW</option>
+                <option value="icon">Icon</option>
+              </select>
+            </label>
+          </div>
+        </div>
+
+        <div id="club-cards-container" class="cards-container club-grid"></div>
+      </div>
+    </section>
+
+    <!-- Раздел: Матчи по сложности и мини-турнир -->
+    <section id="tab-matches" class="tab-panel">
+      <div class="matches-hero">
+        <div class="matches-hero-top">
+          <div>
+            <button class="btn-ghost club-back-btn" data-go-home type="button">← На главную</button>
+            <h2>Матчи и мини-турнир</h2>
+            <p id="match-hint" class="club-subtitle">
+              Выставите 11 игроков во вкладке «Мой клуб → Состав», чтобы играть матчи
+            </p>
+          </div>
+          <button id="go-to-squad-from-matches-btn" class="btn-ghost" type="button">
+            К составу →
+          </button>
+        </div>
+
+        <div class="match-readiness-strip">
+          <div class="readiness-pill">
+            <span class="readiness-label">Схема</span>
+            <strong id="match-readiness-formation">4-3-3</strong>
+          </div>
+          <div class="readiness-pill">
+            <span class="readiness-label">Состав</span>
+            <strong id="match-readiness-slots">0 / 11</strong>
+          </div>
+          <div class="readiness-pill">
+            <span class="readiness-label">Рейтинг OVR</span>
+            <strong id="match-readiness-ovr">0</strong>
+          </div>
+          <div class="readiness-pill">
+            <span class="readiness-label">Сыгранность</span>
+            <strong id="match-readiness-chem">0 / 33</strong>
+          </div>
+          <div class="readiness-pill readiness-pill-accent">
+            <span class="readiness-label">Сила команды</span>
+            <strong id="match-readiness-power">0.0</strong>
+          </div>
+        </div>
+      </div>
+
+      <section class="tournament-panel" aria-label="Мини-турнир из 3 матчей">
+        <div class="tournament-top">
+          <div>
+            <span class="section-eyebrow">Challenge Cup • 3 раунда</span>
+            <h3>Кубок вызова • Мини-турнир</h3>
+            <p id="tournament-subtitle" class="club-subtitle">
+              Пройдите 3 раунда подряд и получите бонусный приз +1500 монет за победу в турнире
+            </p>
+          </div>
+          <div class="tournament-actions">
+            <button id="play-tournament-match-btn" class="btn-match" type="button" disabled>
+              Сыграть раунд 1
+            </button>
+            <button id="restart-tournament-btn" class="btn-ghost" type="button">
+              Новый турнир
+            </button>
+          </div>
+        </div>
+
+        <div class="tournament-progress-bar-wrap" aria-hidden="true">
+          <div id="tournament-progress-fill" class="tournament-progress-fill"></div>
+        </div>
+
+        <div id="tournament-rounds" class="tournament-rounds"></div>
+        <div id="tournament-banner" class="tournament-banner hidden"></div>
+      </section>
+
+      <section class="match-panel" aria-label="Симуляция матча по сложности">
+        <div class="match-controls">
+          <div class="match-info">
+            <span class="section-eyebrow">Quick Match</span>
+            <h3>Матчи по сложности</h3>
+            <p class="club-subtitle">Выберите уровень соперника, оцените расклад сил и начните встречу</p>
+          </div>
+
+          <div class="match-actions">
+            <select id="opponent-select" class="filter-select" aria-label="Выбор соперника">
+              <option value="amateur">Amateur XI (OVR 84 • Награда: 300)</option>
+              <option value="pro">Pro Club (OVR 94 • Награда: 550)</option>
+              <option value="world_class">World Class (OVR 106 • Награда: 900)</option>
+              <option value="legends">Legends XI (OVR 118 • Награда: 1450)</option>
+            </select>
+            <button id="play-match-btn" class="btn-match" type="button" disabled>Сыграть матч</button>
+          </div>
+        </div>
+
+        <div id="match-scouting-card" class="match-scouting-card">
+          <div class="scouting-side">
+            <span class="scouting-badge">Мой клуб</span>
+            <strong id="scouting-my-name" class="scouting-title">Схема 4-3-3</strong>
+            <span id="scouting-my-ovr" class="scouting-sub">OVR 0 • Сыгр. 0/33</span>
+          </div>
+
+          <div class="scouting-vs">
+            <span class="vs-pill">VS</span>
+            <span id="scouting-win-chance" class="scouting-chance">Шанс победы: —</span>
+          </div>
+
+          <div class="scouting-side scouting-side-right">
+            <span class="scouting-badge scouting-badge-opp">Соперник</span>
+            <strong id="scouting-opp-name" class="scouting-title">Amateur XI</strong>
+            <span id="scouting-opp-meta" class="scouting-sub">OVR 84 • Приз: +300</span>
+          </div>
+        </div>
+
+        <div id="match-result" class="match-result hidden"></div>
+      </section>
+    </section>
+
+    <!-- Раздел: Статистика клуба, результаты и лучшие карточки -->
+    <section id="tab-stats" class="tab-panel">
+      <div class="squad-header">
+        <div>
+          <button class="btn-ghost club-back-btn" data-go-home type="button">← На главную</button>
+          <h2>Статистика клуба</h2>
+          <p class="club-subtitle">Баланс побед, ничьих и поражений, голы, процент побед и лучшие карточки</p>
+        </div>
+      </div>
+
+      <section class="club-stats-panel" aria-label="Статистика матчей, голов и процента побед">
+        <h3>Результаты матчей</h3>
+        <div class="match-stats-bar">
+          <div class="stat-chip">
+            <span>Победы (W)</span>
+            <strong id="stat-wins" class="stat-win">0</strong>
+          </div>
+          <div class="stat-chip">
+            <span>Ничьи (D)</span>
+            <strong id="stat-draws" class="stat-draw">0</strong>
+          </div>
+          <div class="stat-chip">
+            <span>Поражения (L)</span>
+            <strong id="stat-losses" class="stat-loss">0</strong>
+          </div>
+          <div class="stat-chip">
+            <span>Забито (GF)</span>
+            <strong id="stat-goals-for" class="stat-goals-for">0</strong>
+          </div>
+          <div class="stat-chip">
+            <span>Пропущено (GA)</span>
+            <strong id="stat-goals-against" class="stat-goals-against">0</strong>
+          </div>
+          <div class="stat-chip">
+            <span>Процент побед</span>
+            <strong id="stat-win-rate" class="stat-win-rate">0%</strong>
+          </div>
+        </div>
+
+        <div class="match-history-section">
+          <div class="history-header">
+            <h4>История последних матчей</h4>
+            <span id="history-count" class="club-subtitle">0 матчей</span>
+          </div>
+          <div id="match-history-list" class="match-history-list"></div>
+        </div>
+      </section>
+
+      <section class="top-cards-panel" aria-label="Лучшие карточки клуба">
+        <div class="history-header">
+          <h3>Лучшие карточки клуба</h3>
+          <span class="club-subtitle">Топ-4 по рейтингу</span>
+        </div>
+        <div id="top-club-cards" class="cards-container top-cards-grid"></div>
+      </section>
+    </section>
+  </main>
+
+  <!-- Полноценное меню симуляции матча -->
+  <div id="match-sim-modal" class="match-sim-modal hidden" role="dialog" aria-modal="true" aria-labelledby="match-sim-title">
+    <div class="match-sim-backdrop" id="match-sim-backdrop"></div>
+    <div class="match-sim-dialog">
+      <div class="match-sim-header">
+        <div>
+          <span id="match-sim-mode-badge" class="match-sim-badge">ТОВАРИЩЕСКИЙ МАТЧ</span>
+          <h3 id="match-sim-title">Симуляция матча</h3>
+        </div>
+        <button id="close-match-sim-btn" class="btn-ghost" type="button">Закрыть</button>
+      </div>
+
+      <div class="match-sim-scoreboard-box">
+        <div class="match-sim-team">
+          <div class="match-sim-team-name">Мой клуб</div>
+          <div id="match-sim-my-power" class="match-sim-team-power">Сила: 0.0</div>
+        </div>
+
+        <div class="match-sim-center">
+          <div id="match-sim-score" class="match-sim-score">0 : 0</div>
+          <div id="match-sim-clock" class="match-sim-clock">0'</div>
+          <div class="match-sim-progress-track">
+            <div id="match-sim-progress-bar" class="match-sim-progress-bar"></div>
+          </div>
+        </div>
+
+        <div class="match-sim-team match-sim-team-right">
+          <div id="match-sim-opp-name" class="match-sim-team-name">Соперник</div>
+          <div id="match-sim-opp-power" class="match-sim-team-power">OVR 0</div>
+        </div>
+      </div>
+
+      <div class="match-sim-toolbar">
+        <div class="match-sim-speed-group">
+          <span class="club-subtitle">Скорость:</span>
+          <button id="match-speed-1x-btn" class="btn-small active-speed" type="button">1x</button>
+          <button id="match-speed-2x-btn" class="btn-ghost" type="button">2x</button>
+        </div>
+        <div class="match-sim-control-buttons">
+          <button id="match-skip-btn" class="btn-ghost" type="button">Пропустить к финалу</button>
+          <button id="match-sim-done-btn" class="btn-match hidden" type="button">Завершить и забрать</button>
+        </div>
+      </div>
+
+      <div class="match-sim-feed-wrap">
+        <div class="match-sim-feed-header">
+          <span>Хронология действий на поле</span>
+          <span id="match-sim-events-count" class="club-subtitle">0 событий</span>
+        </div>
+        <div id="match-sim-feed" class="match-sim-feed"></div>
+      </div>
+
+      <div id="match-sim-summary" class="match-sim-summary hidden"></div>
+    </div>
+  </div>
+
+  <!-- Отдельное меню распаковки с переворотом карт -->
+  <div id="pack-reveal-modal" class="reveal-modal hidden" role="dialog" aria-modal="true" aria-labelledby="reveal-modal-title">
+    <div class="reveal-modal-backdrop" id="reveal-modal-backdrop"></div>
+    <div class="reveal-modal-dialog">
+      <div class="reveal-modal-header">
+        <div>
+          <span id="reveal-modal-badge" class="reveal-modal-badge">PACK OPENING</span>
+          <h3 id="reveal-modal-title">Распаковка пака</h3>
+          <p id="reveal-modal-subtitle" class="club-subtitle">Нажмите на карту, чтобы перевернуть её</p>
+        </div>
+        <button id="close-reveal-modal-btn" class="btn-ghost" type="button">Закрыть</button>
+      </div>
+
+      <div id="reveal-pack-intro" class="reveal-pack-intro">
+        <div id="reveal-pack-emblem" class="reveal-pack-emblem">
+          <span>FUT</span>
+        </div>
+        <div id="reveal-pack-intro-text" class="reveal-pack-intro-text">Раскрываем пак...</div>
+      </div>
+
+      <div id="reveal-modal-cards" class="reveal-modal-cards"></div>
+
+      <div class="reveal-modal-footer">
+        <div id="reveal-modal-summary" class="reveal-modal-summary"></div>
+        <div class="reveal-modal-buttons">
+          <button id="modal-reveal-all-btn" class="btn-small" type="button">Открыть все карты</button>
+          <button id="modal-buy-again-btn" class="btn-match hidden" type="button">Открыть ещё</button>
+          <button id="modal-done-btn" class="btn-small" type="button">Готово</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Оверлей вспышки при Walkout -->
+  <div id="walkout-flash" class="walkout-flash hidden" aria-hidden="true">
+    <div class="walkout-banner">WALKOUT</div>
+  </div>
+
+  <!-- Модальное окно выбора игрока для слота -->
+  <div id="player-picker-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="picker-title">
+    <div class="modal-backdrop" id="picker-backdrop"></div>
+    <div class="modal-content">
+      <div class="modal-header">
+        <div>
+          <h3 id="picker-title">Выбор игрока на позицию</h3>
+          <p id="picker-subtitle" class="club-subtitle">Доступные игроки из клуба</p>
+        </div>
+        <button id="close-picker-btn" class="btn-ghost" type="button">Закрыть</button>
+      </div>
+
+      <div class="modal-actions">
+        <button id="remove-from-slot-btn" class="btn-danger-outline hidden" type="button">
+          Убрать игрока со слота
+        </button>
+      </div>
+
+      <div id="picker-list" class="picker-list"></div>
+    </div>
+  </div>
+
+  <script src="players-db.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
