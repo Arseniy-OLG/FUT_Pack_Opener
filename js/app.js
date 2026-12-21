@@ -1,7 +1,18 @@
 const STARTING_COINS = 1500;
 const TEST_COINS_BONUS = 1000;
 const MAX_SQUAD_OVR = 125;
+const MIN_PLAYER_RATING = 80;
+const MAX_PLAYER_RATING = MAX_SQUAD_OVR;
 const DEFAULT_FORMATION_KEY = "4-3-3";
+
+const RATING_WEIGHT_CURVE = [
+  { max: 87, weight: 18 },
+  { max: 94, weight: 10 },
+  { max: 102, weight: 4.5 },
+  { max: 110, weight: 1.8 },
+  { max: 118, weight: 0.6 },
+  { max: Infinity, weight: 0.15 }
+];
 
 const PACK_CONFIG = {
   gold: {
@@ -12,7 +23,8 @@ const PACK_CONFIG = {
       rare_gold: 84,
       totw: 13,
       icon: 3
-    }
+    },
+    ratingWeights: RATING_WEIGHT_CURVE
   },
   mega: {
     name: "Mega Special Pack",
@@ -22,7 +34,15 @@ const PACK_CONFIG = {
       rare_gold: 58,
       totw: 30,
       icon: 12
-    }
+    },
+    ratingWeights: [
+      { max: 90, weight: 14 },
+      { max: 98, weight: 9 },
+      { max: 106, weight: 4.5 },
+      { max: 115, weight: 1.8 },
+      { max: 121, weight: 0.7 },
+      { max: Infinity, weight: 0.25 }
+    ]
   }
 };
 
@@ -30,12 +50,20 @@ const CRAFT_CONFIG = {
   totw: {
     name: "TOTW Guarantee",
     cost: 1600,
-    rarity: "totw"
+    rarity: "totw",
+    ratingWeights: RATING_WEIGHT_CURVE
   },
   icon: {
     name: "Icon Guarantee",
     cost: 3200,
-    rarity: "icon"
+    rarity: "icon",
+    ratingWeights: [
+      { max: 95, weight: 12 },
+      { max: 105, weight: 7 },
+      { max: 115, weight: 3 },
+      { max: 121, weight: 1.2 },
+      { max: Infinity, weight: 0.45 }
+    ]
   }
 };
 
@@ -132,77 +160,121 @@ const PACK_ARTWORKS = {
 };
 
 const OPPONENTS = {
-  amateur: {
-    name: "Amateur XI",
-    ovr: 84,
-    winReward: 300
+  amateur: { name: "Amateur XI", ovr: 84, winReward: 300 },
+  pro: { name: "Pro Club", ovr: 94, winReward: 550 },
+  world_class: { name: "World Class", ovr: 106, winReward: 900 },
+  legends: { name: "Legends XI", ovr: 118, winReward: 1450 }
+};
+
+const TOURNAMENT_CHAMPION_BONUS = 1500;
+const DEFAULT_CUP_ID = "challenge";
+
+const CUP_ICONS = {
+  challenge: `<svg viewBox="0 0 24 24" fill="none" stroke="#f5c542" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>`,
+  peoples: `<svg viewBox="0 0 24 24" fill="none" stroke="#3fb950" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>`,
+  cap: `<svg viewBox="0 0 24 24" fill="none" stroke="#58a6ff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>`,
+  club: `<svg viewBox="0 0 24 24" fill="none" stroke="#d2a8ff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>`,
+  captains: `<svg viewBox="0 0 24 24" fill="none" stroke="#ff9f43" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" x2="4" y1="22" y2="15"/></svg>`
+};
+
+const SPECIAL_CUPS = {
+  challenge: {
+    id: "challenge",
+    name: "Кубок вызова",
+    badge: "CHALLENGE CUP",
+    themeClass: "cup-theme-challenge",
+    championBonus: 1500,
+    constraints: { minPlayers: 11, minIcons: 0, maxIcons: null, maxSpecial: null, minChemistry: 0, maxAvgOvr: null, sameClubOrNationMin: 0 },
+    simModifiers: { chemistryWeight: 1.0, lateClutchBonus: 0, pressingBonus: 0 },
+    effectNote: "Классический формат без ограничений на редкости и рейтинг. Отлично подходит для проверки основного XI.",
+    rounds: [
+      { round: 1, stage: "1/4 финала", opponentName: "Amateur XI", ovr: 86, matchReward: 350 },
+      { round: 2, stage: "1/2 финала", opponentName: "Pro Club", ovr: 98, matchReward: 650 },
+      { round: 3, stage: "Финал", opponentName: "Legends XI", ovr: 114, matchReward: 1100 }
+    ]
   },
-  pro: {
-    name: "Pro Club",
-    ovr: 94,
-    winReward: 550
+  peoples: {
+    id: "peoples",
+    name: "Народная лига",
+    badge: "GOLD & LINKS",
+    themeClass: "cup-theme-peoples",
+    championBonus: 1650,
+    constraints: { minPlayers: 11, minIcons: 0, maxIcons: 0, maxSpecial: 2, minChemistry: 18, maxAvgOvr: null, sameClubOrNationMin: 0 },
+    simModifiers: { chemistryWeight: 1.25, lateClutchBonus: 0, pressingBonus: 1.5 },
+    effectNote: "Иконы запрещены, спец-карт не более 2, сыгранность от 18/33. Связки команды дают повышенный вес в симуляции.",
+    rounds: [
+      { round: 1, stage: "1/4 финала", opponentName: "City Gold XI", ovr: 84, matchReward: 380 },
+      { round: 2, stage: "1/2 финала", opponentName: "Division Stars", ovr: 92, matchReward: 700 },
+      { round: 3, stage: "Финал", opponentName: "League Champions", ovr: 100, matchReward: 1150 }
+    ]
   },
-  world_class: {
-    name: "World Class",
-    ovr: 106,
-    winReward: 900
+  cap: {
+    id: "cap",
+    name: "Потолок рейтинга",
+    badge: "OVR CAP ≤ 92",
+    themeClass: "cup-theme-cap",
+    championBonus: 1800,
+    constraints: { minPlayers: 11, minIcons: 0, maxIcons: 1, maxSpecial: null, minChemistry: 15, maxAvgOvr: 92, sameClubOrNationMin: 0 },
+    simModifiers: { chemistryWeight: 1.15, lateClutchBonus: 0.04, pressingBonus: 1.0 },
+    effectNote: "Средний OVR основы не выше 92, не более 1 иконы и сыгранность от 15/33. Решает баланс, а не чистые звёзды.",
+    rounds: [
+      { round: 1, stage: "1/4 финала", opponentName: "Academy XI", ovr: 85, matchReward: 400 },
+      { round: 2, stage: "1/2 финала", opponentName: "Balanced United", ovr: 92, matchReward: 740 },
+      { round: 3, stage: "Финал", opponentName: "Tactical FC", ovr: 98, matchReward: 1200 }
+    ]
   },
-  legends: {
-    name: "Legends XI",
-    ovr: 118,
-    winReward: 1450
+  club: {
+    id: "club",
+    name: "Опора клуба",
+    badge: "CORE SYNERGY",
+    themeClass: "cup-theme-club",
+    championBonus: 2000,
+    constraints: { minPlayers: 11, minIcons: 0, maxIcons: 2, maxSpecial: null, minChemistry: 20, maxAvgOvr: null, sameClubOrNationMin: 4 },
+    simModifiers: { chemistryWeight: 1.3, lateClutchBonus: 0.05, pressingBonus: 2.5 },
+    effectNote: "Нужно минимум 4 игрока из одного клуба или страны, до 2 икон и сыгранность от 20/33. Усиленный прессинг в матче.",
+    rounds: [
+      { round: 1, stage: "1/4 финала", opponentName: "Home Core XI", ovr: 88, matchReward: 450 },
+      { round: 2, stage: "1/2 финала", opponentName: "Heritage FC", ovr: 99, matchReward: 800 },
+      { round: 3, stage: "Финал", opponentName: "Dynasty XI", ovr: 112, matchReward: 1300 }
+    ]
+  },
+  captains: {
+    id: "captains",
+    name: "Дуэль капитанов",
+    badge: "1 ICON CLUTCH",
+    themeClass: "cup-theme-captains",
+    championBonus: 2200,
+    constraints: { minPlayers: 11, minIcons: 1, maxIcons: 1, maxSpecial: 3, minChemistry: 12, maxAvgOvr: null, sameClubOrNationMin: 0 },
+    simModifiers: { chemistryWeight: 1.1, lateClutchBonus: 0.16, pressingBonus: 0.5 },
+    effectNote: "Ровно 1 икона в старте, спец-карт не более 3, сыгранность от 12/33. Повышенный шанс решающего гола после 75-й минуты.",
+    rounds: [
+      { round: 1, stage: "1/4 финала", opponentName: "Captain's XI", ovr: 90, matchReward: 480 },
+      { round: 2, stage: "1/2 финала", opponentName: "Skipper United", ovr: 103, matchReward: 860 },
+      { round: 3, stage: "Финал", opponentName: "Hall of Fame XI", ovr: 118, matchReward: 1450 }
+    ]
   }
 };
 
-const TOURNAMENT_ROUNDS = [
-  {
-    round: 1,
-    stage: "1/4 финала",
-    opponentName: "Amateur XI",
-    ovr: 86,
-    matchReward: 350
-  },
-  {
-    round: 2,
-    stage: "1/2 финала",
-    opponentName: "Pro Club",
-    ovr: 98,
-    matchReward: 650
-  },
-  {
-    round: 3,
-    stage: "Финал",
-    opponentName: "Legends XI",
-    ovr: 114,
-    matchReward: 1100
-  }
-];
+const CUPS = SPECIAL_CUPS;
+const CUP_ORDER = ["challenge", "peoples", "cap", "club", "captains"];
+const TOURNAMENT_ROUNDS = SPECIAL_CUPS[DEFAULT_CUP_ID].rounds;
+let activeCupId = DEFAULT_CUP_ID;
 
-const TOURNAMENT_CHAMPION_BONUS = 1500;
+const matchNavState = {
+  view: "hub",
+  inspectedCupId: null,
+  enrolledCups: {}
+};
+
 const TOP_CARDS_LIMIT = 4;
 const CLUB_CARDS_PER_PAGE = 20;
 
-const QUICK_SELL_PRICE = {
-  rare_gold: 120,
-  totw: 380,
-  icon: 750
-};
-
-const DUPLICATE_REFUND = {
-  rare_gold: 150,
-  totw: 480,
-  icon: 950
-};
-
-const RARITY_LABELS = {
-  rare_gold: "Rare Gold",
-  totw: "TOTW",
-  icon: "Icon"
-};
+const QUICK_SELL_PRICE = { rare_gold: 120, totw: 380, icon: 750 };
+const DUPLICATE_REFUND = { rare_gold: 150, totw: 480, icon: 950 };
+const RARITY_LABELS = { rare_gold: "Rare Gold", totw: "TOTW", icon: "Icon" };
 
 const CARD_IMAGES_DIR = "assets/cards";
 const PLAYER_CARD_IMAGES = {};
-
 const WALKOUT_RARITIES = new Set(["totw", "icon"]);
 const MAX_MATCH_HISTORY = 10;
 
@@ -306,7 +378,8 @@ const FORMATIONS = {
   }
 };
 
-const PLAYERS_MAP = new Map(PLAYERS_DB.map((p) => [p.id, p]));
+const DB_LIST = typeof PLAYERS_DB !== "undefined" ? PLAYERS_DB : [];
+const PLAYERS_MAP = new Map(DB_LIST.map((p) => [p.id, p]));
 
 function getFormationConfig(formationKey) {
   return FORMATIONS[formationKey] || FORMATIONS[DEFAULT_FORMATION_KEY];
@@ -317,13 +390,7 @@ function getFormationSlots(formationKey = state?.formation) {
 }
 
 function createEmptyMatchStats() {
-  return {
-    wins: 0,
-    draws: 0,
-    losses: 0,
-    goalsFor: 0,
-    goalsAgainst: 0
-  };
+  return { wins: 0, draws: 0, losses: 0, goalsFor: 0, goalsAgainst: 0 };
 }
 
 function createEmptySquad(formationKey = DEFAULT_FORMATION_KEY) {
@@ -335,11 +402,15 @@ function createEmptySquad(formationKey = DEFAULT_FORMATION_KEY) {
 }
 
 function createFreshTournament() {
-  return {
-    currentRoundIndex: 0,
-    status: "active",
-    results: []
-  };
+  return { currentRoundIndex: 0, status: "active", results: [] };
+}
+
+function createFreshCupState() {
+  return { currentRoundIndex: 0, status: "active", results: [], winsCount: 0 };
+}
+
+function getCupConfig(id = activeCupId) {
+  return SPECIAL_CUPS[id] || SPECIAL_CUPS[DEFAULT_CUP_ID];
 }
 
 function normalizeSquad(rawSquad, formationKey = DEFAULT_FORMATION_KEY) {
@@ -375,9 +446,7 @@ function normalizeSquad(rawSquad, formationKey = DEFAULT_FORMATION_KEY) {
 
 function normalizeMatchStats(rawStats, fallbackHistory = []) {
   const base = createEmptyMatchStats();
-  if (!rawStats || typeof rawStats !== "object") {
-    return base;
-  }
+  if (!rawStats || typeof rawStats !== "object") return base;
 
   const wins = typeof rawStats.wins === "number" && rawStats.wins >= 0 ? rawStats.wins : 0;
   const draws = typeof rawStats.draws === "number" && rawStats.draws >= 0 ? rawStats.draws : 0;
@@ -417,8 +486,48 @@ function normalizeTournament(rawTournament) {
   const validStatuses = new Set(["active", "champion", "eliminated"]);
   const status = validStatuses.has(rawTournament.status) ? rawTournament.status : "active";
   const results = Array.isArray(rawTournament.results) ? rawTournament.results : [];
-
   return { currentRoundIndex: idx, status, results };
+}
+
+function normalizeCupsState(rawCups, legacyTournament) {
+  const cups = {};
+  CUP_ORDER.forEach((id) => {
+    const raw = rawCups && typeof rawCups === "object" ? rawCups[id] : null;
+    if (!raw || typeof raw !== "object") {
+      cups[id] = createFreshCupState();
+      return;
+    }
+    const maxRounds = SPECIAL_CUPS[id].rounds.length;
+    const idx = typeof raw.currentRoundIndex === "number" ? Math.max(0, Math.min(maxRounds, raw.currentRoundIndex)) : 0;
+    const status = new Set(["active", "champion", "eliminated"]).has(raw.status) ? raw.status : "active";
+    const results = Array.isArray(raw.results) ? raw.results : [];
+    const winsCount = typeof raw.winsCount === "number" && raw.winsCount >= 0
+      ? raw.winsCount
+      : results.filter((r) => r && r.outcome === "win" && r.round === maxRounds).length;
+    cups[id] = { currentRoundIndex: idx, status, results, winsCount };
+  });
+
+  if ((!rawCups || typeof rawCups !== "object") && legacyTournament && typeof legacyTournament === "object") {
+    const legacy = normalizeTournament(legacyTournament);
+    cups[DEFAULT_CUP_ID] = {
+      currentRoundIndex: legacy.currentRoundIndex,
+      status: legacy.status,
+      results: legacy.results,
+      winsCount: legacy.status === "champion" ? 1 : 0
+    };
+  }
+  return cups;
+}
+
+function getActiveCupState(id = activeCupId) {
+  if (!state.cups || typeof state.cups !== "object") {
+    state.cups = normalizeCupsState(null, state.tournament);
+  }
+  const key = SPECIAL_CUPS[id] ? id : DEFAULT_CUP_ID;
+  if (!state.cups[key]) {
+    state.cups[key] = createFreshCupState();
+  }
+  return state.cups[key];
 }
 
 let state = loadState();
@@ -433,10 +542,105 @@ let activeMatchSim = null;
 let lastCompletedMatchView = null;
 let clubPage = 1;
 let clubDirty = true;
-let filters = {
-  position: "ALL",
-  rarity: "all"
-};
+let filters = { position: "ALL", rarity: "all" };
+
+function setMatchSubView(view) {
+  matchNavState.view = view;
+  const views = {
+    hub: document.getElementById("matches-hub-view"),
+    tournaments: document.getElementById("matches-tournaments-list-view"),
+    brief: document.getElementById("matches-tournament-brief-view"),
+    play: document.getElementById("matches-tournament-play-view"),
+    difficulty: document.getElementById("matches-difficulty-view")
+  };
+  Object.entries(views).forEach(([key, el]) => {
+    if (el) el.classList.toggle("hidden", key !== view);
+  });
+}
+
+function openTournamentBrief(cupId) {
+  matchNavState.inspectedCupId = cupId;
+  activeCupId = cupId;
+  const cup = CUPS[cupId];
+  if (!cup) return;
+
+  const badge = document.getElementById("brief-cup-badge");
+  const wins = document.getElementById("brief-cup-wins");
+  const title = document.getElementById("brief-cup-title");
+  const desc = document.getElementById("brief-cup-desc");
+  const reward = document.getElementById("brief-cup-reward");
+  const effect = document.getElementById("brief-cup-effect");
+  const constraints = document.getElementById("brief-cup-constraints");
+  const acceptBtn = document.getElementById("accept-tournament-btn");
+
+  const cupState = getActiveCupState(cupId);
+  const winsCount = (state.cupWins && state.cupWins[cupId]) ?? cupState.winsCount ?? 0;
+
+  if (badge) badge.textContent = cup.badge || "КУБОК";
+  if (wins) wins.textContent = `Побед: ${winsCount}`;
+  if (title) title.textContent = cup.name || cup.title || "";
+  if (desc) desc.textContent = cup.subtitle || `${cup.rounds.length} раунда на выбывание`;
+  if (reward) reward.textContent = `+${cup.championBonus ?? cup.reward ?? 1500} монет`;
+  if (effect) effect.textContent = cup.effectNote || cup.effectText || "";
+
+  if (constraints) {
+    const evalRes = evaluateCupConstraints(cupId);
+    const checks = Array.isArray(evalRes) ? evalRes : evalRes.checks;
+    constraints.innerHTML = checks
+      .map((c) => `<span class="cup-constraint-chip ${c.ok ? "ok" : "fail"}">${c.ok ? "✓" : "!"} ${escapeHtml(c.label)}</span>`)
+      .join("");
+  }
+
+  if (acceptBtn) {
+    acceptBtn.textContent = matchNavState.enrolledCups[cupId]
+      ? "Продолжить турнир"
+      : "Участвовать в турнире";
+  }
+
+  setMatchSubView("brief");
+}
+
+function bindMatchSubNavigation() {
+  document.getElementById("open-tournaments-mode-btn")?.addEventListener("click", () => {
+    setMatchSubView("tournaments");
+    renderCupSelectorUI();
+  });
+
+  document.getElementById("open-difficulty-mode-btn")?.addEventListener("click", () => {
+    setMatchSubView("difficulty");
+    const activeEntries = getActiveSquadPlayers();
+    updateMatchScoutingCard(activeEntries.length, calculateSquadOVR(activeEntries), calculateTotalChemistry(activeEntries));
+  });
+
+  document.getElementById("back-from-tournaments-list-btn")?.addEventListener("click", () => {
+    setMatchSubView("hub");
+  });
+
+  document.getElementById("back-from-difficulty-btn")?.addEventListener("click", () => {
+    setMatchSubView("hub");
+  });
+
+  document.getElementById("back-from-tournament-brief-btn")?.addEventListener("click", () => {
+    setMatchSubView("tournaments");
+  });
+
+  document.getElementById("back-from-tournament-play-btn")?.addEventListener("click", () => {
+    setMatchSubView("tournaments");
+  });
+
+  document.getElementById("open-tournament-brief-btn")?.addEventListener("click", () => {
+    const id = matchNavState.inspectedCupId || activeCupId || DEFAULT_CUP_ID;
+    openTournamentBrief(id);
+  });
+
+  document.getElementById("accept-tournament-btn")?.addEventListener("click", () => {
+    const id = matchNavState.inspectedCupId || activeCupId || DEFAULT_CUP_ID;
+    activeCupId = id;
+    matchNavState.enrolledCups[id] = true;
+    setMatchSubView("play");
+    renderTournamentUI(getActiveSquadPlayers().length);
+  });
+}
 
 function renderPackArtworks() {
   document.querySelectorAll("[data-pack-art]").forEach((el) => {
@@ -465,7 +669,8 @@ function loadState() {
         squad: normalizeSquad(parsed.squad, formationKey),
         matchStats: normalizeMatchStats(parsed.matchStats, history),
         matchHistory: history,
-        tournament: normalizeTournament(parsed.tournament)
+        tournament: normalizeTournament(parsed.tournament),
+        cups: normalizeCupsState(parsed.cups, parsed.tournament)
       };
     } catch {
     }
@@ -477,7 +682,8 @@ function loadState() {
     squad: createEmptySquad(DEFAULT_FORMATION_KEY),
     matchStats: createEmptyMatchStats(),
     matchHistory: [],
-    tournament: createFreshTournament()
+    tournament: createFreshTournament(),
+    cups: normalizeCupsState(null, null)
   };
 }
 
@@ -489,12 +695,7 @@ function getMatchSummaryStats() {
   const stats = normalizeMatchStats(state.matchStats, state.matchHistory);
   const totalMatches = stats.wins + stats.draws + stats.losses;
   const winRate = totalMatches > 0 ? Math.round((stats.wins / totalMatches) * 100) : 0;
-
-  return {
-    ...stats,
-    totalMatches,
-    winRate
-  };
+  return { ...stats, totalMatches, winRate };
 }
 
 function getPlayerById(playerId) {
@@ -582,23 +783,9 @@ function isPositionMatch(playerPos, slotPos) {
 
 function calculatePlayerChemistry(player, slotPos, teammates) {
   let chem = 0;
-
-  if (isPositionMatch(player.position, slotPos)) {
-    chem += 1;
-  }
-
-  const hasClubLink = teammates.some((other) => other.id !== player.id && other.club === player.club);
-  if (hasClubLink) {
-    chem += 1;
-  }
-
-  const hasLeagueOrNationLink = teammates.some(
-    (other) => other.id !== player.id && (other.league === player.league || other.nation === player.nation)
-  );
-  if (hasLeagueOrNationLink) {
-    chem += 1;
-  }
-
+  if (isPositionMatch(player.position, slotPos)) chem += 1;
+  if (teammates.some((other) => other.id !== player.id && other.club === player.club)) chem += 1;
+  if (teammates.some((other) => other.id !== player.id && (other.league === player.league || other.nation === player.nation))) chem += 1;
   return chem;
 }
 
@@ -617,20 +804,109 @@ function calculateTotalChemistry(activeEntries) {
 }
 
 function calculateTeamPower(ovr, chem) {
-  const chemBonus = (chem / 33) * 8;
-  return ovr + chemBonus;
+  return ovr + (chem / 33) * 8;
 }
 
 function estimateWinChancePct(teamPower, opponentOvr) {
-  const diff = teamPower - opponentOvr;
-  const raw = 50 + diff * 3.8;
-  return Math.max(8, Math.min(92, Math.round(raw)));
+  return Math.max(8, Math.min(92, Math.round(50 + (teamPower - opponentOvr) * 3.8)));
+}
+
+function getMaxGroupSize(players, field) {
+  const counts = new Map();
+  players.forEach((p) => {
+    if (p && p[field]) counts.set(p[field], (counts.get(p[field]) || 0) + 1);
+  });
+  return Math.max(0, ...counts.values());
+}
+
+function evaluateCupConstraints(cupId = activeCupId) {
+  const cup = getCupConfig(cupId);
+  const c = cup.constraints;
+  const entries = getActiveSquadPlayers();
+  const players = entries.map((e) => e.player);
+  const count = entries.length;
+  const ovr = calculateSquadOVR(entries);
+  const chem = calculateTotalChemistry(entries);
+  const iconCount = players.filter((p) => p.rarity === "icon").length;
+  const specialCount = players.filter((p) => p.rarity === "totw").length;
+  const bestGroup = Math.max(getMaxGroupSize(players, "club"), getMaxGroupSize(players, "nation"));
+
+  const checks = [{ label: `Игроки: ${count}/${c.minPlayers}`, ok: count >= c.minPlayers }];
+  if (c.minIcons > 0 || c.maxIcons !== null) {
+    const label = c.minIcons === c.maxIcons
+      ? `Иконы: ${iconCount}/${c.minIcons}`
+      : c.maxIcons === 0
+        ? `Иконы: ${iconCount}/0`
+        : `Иконы: ${iconCount} (макс. ${c.maxIcons})`;
+    checks.push({ label, ok: iconCount >= c.minIcons && (c.maxIcons === null || iconCount <= c.maxIcons) });
+  }
+  if (c.maxSpecial !== null) checks.push({ label: `TOTW: ${specialCount}/${c.maxSpecial}`, ok: specialCount <= c.maxSpecial });
+  if (c.minChemistry > 0) checks.push({ label: `Сыгр.: ${chem}/${c.minChemistry}`, ok: chem >= c.minChemistry });
+  if (c.maxAvgOvr !== null) checks.push({ label: `OVR: ${count > 0 ? ovr : 0} ≤ ${c.maxAvgOvr}`, ok: count === 11 && ovr <= c.maxAvgOvr });
+  if (c.sameClubOrNationMin > 0) checks.push({ label: `Связка клуба/страны: ${bestGroup}/${c.sameClubOrNationMin}`, ok: bestGroup >= c.sameClubOrNationMin });
+  return { isValid: checks.every((ch) => ch.ok), checks };
+}
+
+function autoBuildSquadForCup(cupId = activeCupId) {
+  const cup = getCupConfig(cupId);
+  const c = cup.constraints;
+  const slots = getFormationSlots(state.formation);
+  const ownedIds = new Set(state.clubIds);
+  const pool = DB_LIST.filter((p) => ownedIds.has(p.id));
+  if (!pool.length) return;
+
+  const isAllowed = (player, selected) => {
+    const icons = selected.filter((p) => p.rarity === "icon").length + (player.rarity === "icon" ? 1 : 0);
+    const specials = selected.filter((p) => p.rarity === "totw").length + (player.rarity === "totw" ? 1 : 0);
+    return (c.maxIcons === null || icons <= c.maxIcons) && (c.maxSpecial === null || specials <= c.maxSpecial);
+  };
+
+  let preferredGroup = null;
+  if (c.sameClubOrNationMin > 0) {
+    const freq = new Map();
+    pool.forEach((p) => {
+      if (p.club) freq.set(`club:${p.club}`, (freq.get(`club:${p.club}`) || 0) + 1);
+      if (p.nation) freq.set(`nation:${p.nation}`, (freq.get(`nation:${p.nation}`) || 0) + 1);
+    });
+    const best = [...freq.entries()].sort((a, b) => b[1] - a[1])[0];
+    if (best) preferredGroup = best[0];
+  }
+
+  const newSquad = createEmptySquad(state.formation);
+  const used = new Set();
+  const selected = [];
+  slots.forEach((slot) => {
+    const candidates = pool.filter((p) => !used.has(p.id) && isAllowed(p, selected)).sort((a, b) => {
+      const score = (p) => {
+        let s = c.maxAvgOvr !== null ? (c.maxAvgOvr - p.rating) * 2.2 : p.rating;
+        if (p.position === slot.label) s += 16;
+        else if (isPositionMatch(p.position, slot.label)) s += 7;
+        if (c.minIcons > 0 && selected.filter((x) => x.rarity === "icon").length < c.minIcons && p.rarity === "icon") s += 60;
+        if (preferredGroup) {
+          const [k, v] = preferredGroup.split(":");
+          if (p[k] === v) s += 18;
+        }
+        return s;
+      };
+      return score(b) - score(a);
+    });
+    const chosen = candidates[0] || pool.find((p) => !used.has(p.id));
+    if (chosen) {
+      newSquad[slot.id] = chosen.id;
+      used.add(chosen.id);
+      selected.push(chosen);
+    }
+  });
+
+  state.squad = newSquad;
+  saveState();
+  renderSquad();
+  renderMatchesTab();
 }
 
 function rollRarity(weights) {
   const total = Object.values(weights).reduce((sum, w) => sum + w, 0);
   let rand = Math.random() * total;
-
   for (const [rarity, weight] of Object.entries(weights)) {
     if (rand < weight) return rarity;
     rand -= weight;
@@ -638,16 +914,54 @@ function rollRarity(weights) {
   return "rare_gold";
 }
 
-function pickRandomPlayerByRarity(rarity) {
-  const pool = PLAYERS_DB.filter((p) => p.rarity === rarity);
-  const source = pool.length > 0 ? pool : PLAYERS_DB;
-  const index = Math.floor(Math.random() * source.length);
-  return source[index];
+function getRatingWeight(rating, ratingWeights = RATING_WEIGHT_CURVE) {
+  const numericRating = Number(rating);
+  if (!Number.isFinite(numericRating)) return 1;
+
+  if (ratingWeights && ratingWeights.mode === "exponential") {
+    const decay = typeof ratingWeights.decay === "number" ? ratingWeights.decay : 0.91;
+    const minWeight = typeof ratingWeights.minWeight === "number" ? ratingWeights.minWeight : 0.05;
+    const stepsAboveMin = Math.max(0, Math.min(MAX_PLAYER_RATING, numericRating) - MIN_PLAYER_RATING);
+    return Math.max(minWeight, Math.pow(decay, stepsAboveMin));
+  }
+
+  if (Array.isArray(ratingWeights)) {
+    const bucket = ratingWeights.find((item) => numericRating <= item.max);
+    return bucket && typeof bucket.weight === "number" ? Math.max(0, bucket.weight) : 1;
+  }
+
+  if (ratingWeights && typeof ratingWeights === "object" && typeof ratingWeights[numericRating] === "number") {
+    return Math.max(0, ratingWeights[numericRating]);
+  }
+
+  return 1;
 }
 
-function pickRandomPlayer(weights) {
-  const rarity = rollRarity(weights);
-  return pickRandomPlayerByRarity(rarity);
+function pickRandomPlayerByRarity(rarity, ratingWeights = RATING_WEIGHT_CURVE) {
+  const pool = DB_LIST.filter((p) => p.rarity === rarity);
+  const source = pool.length > 0 ? pool : DB_LIST;
+  if (source.length === 0) return null;
+
+  const weighted = source.map((player) => ({
+    player,
+    weight: getRatingWeight(player.rating, ratingWeights)
+  }));
+
+  const totalWeight = weighted.reduce((sum, item) => sum + item.weight, 0);
+  if (totalWeight <= 0) {
+    return source[Math.floor(Math.random() * source.length)];
+  }
+
+  let rand = Math.random() * totalWeight;
+  for (const item of weighted) {
+    if (rand < item.weight) return item.player;
+    rand -= item.weight;
+  }
+  return weighted[weighted.length - 1].player;
+}
+
+function pickRandomPlayer(weights, ratingWeights = RATING_WEIGHT_CURVE) {
+  return pickRandomPlayerByRarity(rollRarity(weights), ratingWeights);
 }
 
 function markClubDirty() {
@@ -658,23 +972,12 @@ function finalizePurchaseAndOpenModal(pulledCards, sessionMeta) {
   saveState();
   markClubDirty();
   updateHeaderUI();
-  if (activeTab === "club" && clubSubview === "cards") {
-    renderClub(true);
-  }
-  if (activeTab === "club" && clubSubview === "squad") {
-    renderSquad();
-  }
-  if (activeTab === "matches") {
-    renderMatchesTab();
-  }
-  if (activeTab === "stats") {
-    renderStatsTab();
-  }
+  if (activeTab === "club" && clubSubview === "cards") renderClub(true);
+  if (activeTab === "club" && clubSubview === "squad") renderSquad();
+  if (activeTab === "matches") renderMatchesTab();
+  if (activeTab === "stats") renderStatsTab();
 
-  lastRevealSession = {
-    pulledCards,
-    ...sessionMeta
-  };
+  lastRevealSession = { pulledCards, ...sessionMeta };
   openRevealModal(pulledCards, sessionMeta);
 }
 
@@ -687,7 +990,8 @@ function openPack(packType) {
   let refundTotal = 0;
 
   for (let i = 0; i < config.count; i++) {
-    const player = pickRandomPlayer(config.weights);
+    const player = pickRandomPlayer(config.weights, config.ratingWeights);
+    if (!player) continue;
     const isDuplicate = state.clubIds.includes(player.id);
     const isWalkout = WALKOUT_RARITIES.has(player.rarity);
 
@@ -698,7 +1002,6 @@ function openPack(packType) {
     } else {
       state.clubIds.push(player.id);
     }
-
     pulledCards.push({ player, isDuplicate, isWalkout });
   }
 
@@ -718,7 +1021,9 @@ function craftGuaranteedRarity(craftKey) {
   if (!config || state.coins < config.cost) return;
 
   state.coins -= config.cost;
-  const player = pickRandomPlayerByRarity(config.rarity);
+  const player = pickRandomPlayerByRarity(config.rarity, config.ratingWeights);
+  if (!player) return;
+
   const isDuplicate = state.clubIds.includes(player.id);
   const isWalkout = WALKOUT_RARITIES.has(player.rarity);
   let refundTotal = 0;
@@ -781,9 +1086,7 @@ function createPlayerCardElement(player, options = {}) {
   const { isDuplicate = false, isWalkout = false, delay = 0 } = options;
   const card = document.createElement("div");
   card.className = `player-card rarity-${player.rarity}`;
-  if (delay > 0) {
-    card.style.animationDelay = `${delay}s`;
-  }
+  if (delay > 0) card.style.animationDelay = `${delay}s`;
 
   const customCardUrl = getCustomCardImageUrl(player);
   const rarityTitle = RARITY_LABELS[player.rarity] || player.rarity;
@@ -803,7 +1106,6 @@ function createPlayerCardElement(player, options = {}) {
       onerror="handleCardImageError(this)"
     >
   `;
-
   return card;
 }
 
@@ -812,10 +1114,8 @@ function renderHomeTab() {
   const ovr = calculateSquadOVR(activeEntries);
   const chem = calculateTotalChemistry(activeEntries);
   const clubSet = new Set(state.clubIds);
-  const ownedUnique = PLAYERS_DB.filter((p) => clubSet.has(p.id));
-  const collectionPct = PLAYERS_DB.length > 0
-    ? Math.round((ownedUnique.length / PLAYERS_DB.length) * 100)
-    : 0;
+  const ownedUnique = DB_LIST.filter((p) => clubSet.has(p.id));
+  const collectionPct = DB_LIST.length > 0 ? Math.round((ownedUnique.length / DB_LIST.length) * 100) : 0;
   const matchSummary = getMatchSummaryStats();
 
   setElementText("home-kpi-coins", state.coins);
@@ -854,9 +1154,7 @@ function triggerWalkoutFlash() {
   void flashEl.offsetWidth;
   flashEl.style.animation = "";
 
-  if (walkoutFlashTimeout) {
-    clearTimeout(walkoutFlashTimeout);
-  }
+  if (walkoutFlashTimeout) clearTimeout(walkoutFlashTimeout);
   walkoutFlashTimeout = setTimeout(() => {
     flashEl.classList.add("hidden");
   }, 1050);
@@ -865,9 +1163,7 @@ function triggerWalkoutFlash() {
 function updateRevealAllButton() {
   const modalUnflipped = document.querySelectorAll("#reveal-modal-cards .flip-slot:not(.flipped)").length;
   const revealAllBtn = document.getElementById("modal-reveal-all-btn");
-  if (revealAllBtn) {
-    revealAllBtn.classList.toggle("hidden", modalUnflipped === 0);
-  }
+  if (revealAllBtn) revealAllBtn.classList.toggle("hidden", modalUnflipped === 0);
 
   const summaryEl = document.getElementById("reveal-modal-summary");
   const totalInModal = document.querySelectorAll("#reveal-modal-cards .flip-slot").length;
@@ -894,9 +1190,7 @@ function revealSingleSlot(flipSlotEl, isWalkout) {
 
 function revealAllCardsInScope(scopeSelector) {
   const slots = Array.from(document.querySelectorAll(`${scopeSelector} .flip-slot:not(.flipped)`));
-  const hasAnyWalkout = slots.some((slotEl) => slotEl.dataset.walkout === "true");
-
-  if (hasAnyWalkout) {
+  if (slots.some((slotEl) => slotEl.dataset.walkout === "true")) {
     triggerWalkoutFlash();
   }
 
@@ -904,9 +1198,7 @@ function revealAllCardsInScope(scopeSelector) {
     setTimeout(() => {
       slotEl.classList.add("flipped", "just-flipped");
       setTimeout(() => slotEl.classList.remove("just-flipped"), 760);
-      if (slotEl.dataset.walkout === "true") {
-        slotEl.classList.add("walkout-active");
-      }
+      if (slotEl.dataset.walkout === "true") slotEl.classList.add("walkout-active");
       updateRevealAllButton();
     }, idx * 150);
   });
@@ -940,12 +1232,10 @@ function buildFlipSlotElement({ player, isDuplicate, isWalkout }, packName, dela
 
   const frontFace = document.createElement("div");
   frontFace.className = "flip-face flip-front";
-  const card = createPlayerCardElement(player, { isDuplicate, isWalkout });
-  frontFace.appendChild(card);
+  frontFace.appendChild(createPlayerCardElement(player, { isDuplicate, isWalkout }));
 
   flipInner.append(backFace, frontFace);
   flipSlot.appendChild(flipInner);
-
   flipSlot.addEventListener("click", () => revealSingleSlot(flipSlot, isWalkout));
   return flipSlot;
 }
@@ -961,9 +1251,7 @@ function openRevealModal(pulledCards, sessionMeta) {
   const cardsGridEl = document.getElementById("reveal-modal-cards");
   const buyAgainBtn = document.getElementById("modal-buy-again-btn");
 
-  if (introTimerTimeout) {
-    clearTimeout(introTimerTimeout);
-  }
+  if (introTimerTimeout) clearTimeout(introTimerTimeout);
 
   badgeEl.textContent = sessionMeta.badge || "PACK OPENING";
   titleEl.textContent = sessionMeta.title;
@@ -1009,7 +1297,8 @@ function closeRevealModal() {
     clearTimeout(introTimerTimeout);
     introTimerTimeout = null;
   }
-  document.getElementById("pack-reveal-modal").classList.add("hidden");
+  const modal = document.getElementById("pack-reveal-modal");
+  if (modal) modal.classList.add("hidden");
 }
 
 function setSvgRingProgress(ringId, radius, value, maxValue) {
@@ -1022,22 +1311,20 @@ function setSvgRingProgress(ringId, radius, value, maxValue) {
 }
 
 function updateRarityProgressBar(rarityKey, statId, fillId, clubSet) {
-  const pool = PLAYERS_DB.filter((p) => p.rarity === rarityKey);
+  const pool = DB_LIST.filter((p) => p.rarity === rarityKey);
   const owned = pool.filter((p) => clubSet.has(p.id)).length;
   const total = pool.length;
   const pct = total > 0 ? Math.round((owned / total) * 100) : 0;
 
   setElementText(statId, `${owned} / ${total}`);
   const fillEl = document.getElementById(fillId);
-  if (fillEl) {
-    fillEl.style.width = `${pct}%`;
-  }
+  if (fillEl) fillEl.style.width = `${pct}%`;
 }
 
 function renderClubCollectionRings() {
   const clubSet = new Set(state.clubIds);
-  const totalDb = PLAYERS_DB.length;
-  const ownedDbCount = PLAYERS_DB.filter((p) => clubSet.has(p.id)).length;
+  const totalDb = DB_LIST.length;
+  const ownedDbCount = DB_LIST.filter((p) => clubSet.has(p.id)).length;
   const overallPct = totalDb > 0 ? Math.round((ownedDbCount / totalDb) * 100) : 0;
 
   setElementText("hub-collection-total-pill", `Карт: ${state.clubIds.length}`);
@@ -1056,12 +1343,12 @@ function updateClubHubSummary() {
   const ovr = calculateSquadOVR(activeEntries);
   const chem = calculateTotalChemistry(activeEntries);
   const clubSet = new Set(state.clubIds);
-  const ownedUniqueCount = PLAYERS_DB.filter((p) => clubSet.has(p.id)).length;
+  const ownedUniqueCount = DB_LIST.filter((p) => clubSet.has(p.id)).length;
 
   setElementText("hub-formation-tag", formationCfg.hubTag);
   setElementText(
     "club-hub-summary",
-    `Собрано ${ownedUniqueCount} из ${PLAYERS_DB.length} игроков • В составе ${activeEntries.length} / 11 (${formationCfg.key})`
+    `Собрано ${ownedUniqueCount} из ${DB_LIST.length} игроков • В составе ${activeEntries.length} / 11 (${formationCfg.key})`
   );
   setElementText("hub-squad-slots-pill", `${activeEntries.length} / 11 поз.`);
   setElementText("hub-squad-ovr", ovr);
@@ -1083,25 +1370,19 @@ function setClubSubview(subview) {
   if (squadEl) squadEl.classList.toggle("hidden", subview !== "squad");
   if (cardsEl) cardsEl.classList.toggle("hidden", subview !== "cards");
 
-  if (subview === "hub") {
-    updateClubHubSummary();
-  } else if (subview === "squad") {
-    renderSquad();
-  } else if (subview === "cards") {
-    renderClub(clubDirty);
-  }
+  if (subview === "hub") updateClubHubSummary();
+  else if (subview === "squad") renderSquad();
+  else if (subview === "cards") renderClub(clubDirty);
 }
 
 function matchesPositionFilter(position, selectedGroup) {
   if (selectedGroup === "ALL") return true;
-  const allowed = POSITION_GROUPS[selectedGroup] || [];
-  return allowed.includes(position);
+  return (POSITION_GROUPS[selectedGroup] || []).includes(position);
 }
 
 function getFilteredClubPlayers() {
   const clubSet = new Set(state.clubIds);
-
-  return PLAYERS_DB
+  return DB_LIST
     .filter((player) => clubSet.has(player.id))
     .filter((player) => matchesPositionFilter(player.position, filters.position))
     .filter((player) => filters.rarity === "all" || player.rarity === filters.rarity)
@@ -1109,21 +1390,14 @@ function getFilteredClubPlayers() {
 }
 
 function getVisiblePageNumbers(currentPage, totalPages) {
-  if (totalPages <= 5) {
-    return Array.from({ length: totalPages }, (_, i) => i + 1);
-  }
-
+  if (totalPages <= 5) return Array.from({ length: totalPages }, (_, i) => i + 1);
   const pages = [1];
   const start = Math.max(2, currentPage - 1);
   const end = Math.min(totalPages - 1, currentPage + 1);
-
   if (start > 2) pages.push("...");
-  for (let p = start; p <= end; p++) {
-    pages.push(p);
-  }
+  for (let p = start; p <= end; p++) pages.push(p);
   if (end < totalPages - 1) pages.push("...");
   pages.push(totalPages);
-
   return pages;
 }
 
@@ -1147,7 +1421,6 @@ function renderClubPagination(totalItems, totalPages) {
   prevBtn.type = "button";
   prevBtn.className = "btn-ghost club-page-btn club-page-nav-btn";
   prevBtn.textContent = "←";
-  prevBtn.setAttribute("aria-label", "Предыдущая страница");
   prevBtn.disabled = clubPage <= 1;
   prevBtn.addEventListener("click", () => {
     if (clubPage > 1) {
@@ -1159,8 +1432,7 @@ function renderClubPagination(totalItems, totalPages) {
   const pagesWrap = document.createElement("div");
   pagesWrap.className = "club-pagination-pages";
 
-  const visiblePages = getVisiblePageNumbers(clubPage, totalPages);
-  visiblePages.forEach((item) => {
+  getVisiblePageNumbers(clubPage, totalPages).forEach((item) => {
     if (item === "...") {
       const dots = document.createElement("span");
       dots.className = "club-page-ellipsis";
@@ -1168,7 +1440,6 @@ function renderClubPagination(totalItems, totalPages) {
       pagesWrap.appendChild(dots);
       return;
     }
-
     const pageBtn = document.createElement("button");
     pageBtn.type = "button";
     pageBtn.className = `btn-ghost club-page-btn${item === clubPage ? " active" : ""}`;
@@ -1186,7 +1457,6 @@ function renderClubPagination(totalItems, totalPages) {
   nextBtn.type = "button";
   nextBtn.className = "btn-ghost club-page-btn club-page-nav-btn";
   nextBtn.textContent = "→";
-  nextBtn.setAttribute("aria-label", "Следующая страница");
   nextBtn.disabled = clubPage >= totalPages;
   nextBtn.addEventListener("click", () => {
     if (clubPage < totalPages) {
@@ -1215,8 +1485,8 @@ function renderClub(force = false) {
 
   clubDirty = false;
   const clubSet = new Set(state.clubIds);
-  const ownedUniqueCount = PLAYERS_DB.filter((p) => clubSet.has(p.id)).length;
-  summaryEl.textContent = `Собрано ${ownedUniqueCount} из ${PLAYERS_DB.length} игроков`;
+  const ownedUniqueCount = DB_LIST.filter((p) => clubSet.has(p.id)).length;
+  summaryEl.textContent = `Собрано ${ownedUniqueCount} из ${DB_LIST.length} игроков`;
   container.innerHTML = "";
 
   if (state.clubIds.length === 0) {
@@ -1233,12 +1503,7 @@ function renderClub(force = false) {
   }
 
   const totalPages = Math.max(1, Math.ceil(filtered.length / CLUB_CARDS_PER_PAGE));
-  if (clubPage > totalPages) {
-    clubPage = totalPages;
-  }
-  if (clubPage < 1) {
-    clubPage = 1;
-  }
+  clubPage = Math.max(1, Math.min(totalPages, clubPage));
 
   const startIndex = (clubPage - 1) * CLUB_CARDS_PER_PAGE;
   const pagePlayers = filtered.slice(startIndex, startIndex + CLUB_CARDS_PER_PAGE);
@@ -1271,7 +1536,7 @@ function renderTopClubCards() {
 
   container.innerHTML = "";
   const clubSet = new Set(state.clubIds);
-  const topPlayers = PLAYERS_DB
+  const topPlayers = DB_LIST
     .filter((p) => clubSet.has(p.id))
     .sort((a, b) => b.rating - a.rating)
     .slice(0, TOP_CARDS_LIMIT);
@@ -1283,8 +1548,7 @@ function renderTopClubCards() {
 
   const fragment = document.createDocumentFragment();
   topPlayers.forEach((player, idx) => {
-    const card = createPlayerCardElement(player, { delay: idx * 0.05 });
-    fragment.appendChild(card);
+    fragment.appendChild(createPlayerCardElement(player, { delay: idx * 0.05 }));
   });
   container.appendChild(fragment);
 }
@@ -1301,11 +1565,9 @@ function updateMatchScoutingCard(activeCount, ovr, chem) {
 
   const chanceEl = document.getElementById("scouting-win-chance");
   if (chanceEl) {
-    if (activeCount < 11) {
-      chanceEl.textContent = `Нужно ${11 - activeCount} игроков`;
-    } else {
-      chanceEl.textContent = `Шанс победы: ~${estimateWinChancePct(teamPower, opponent.ovr)}%`;
-    }
+    chanceEl.textContent = activeCount < 11
+      ? `Нужно ${11 - activeCount} игроков`
+      : `Шанс победы: ~${estimateWinChancePct(teamPower, opponent.ovr)}%`;
   }
 }
 
@@ -1323,38 +1585,85 @@ function updateMatchControls(activeCount, ovr, chem) {
 
   if (playBtn) playBtn.disabled = !isReady;
   if (hintEl) {
-    if (isReady) {
-      hintEl.textContent = `Состав готов (${state.formation})! OVR: ${ovr} • Сила команды с учётом сыгранности: ${effectivePower}`;
-    } else {
-      hintEl.textContent = `Выставите 11 игроков в разделе «Мой клуб → Состав», чтобы начать матч (сейчас: ${activeCount} / 11)`;
-    }
+    hintEl.textContent = isReady
+      ? `Состав готов (${state.formation})! OVR: ${ovr} • Сила команды с учётом сыгранности: ${effectivePower}`
+      : `Выставите 11 игроков в разделе «Мой клуб → Состав», чтобы начать матч (сейчас: ${activeCount} / 11)`;
   }
-
   updateMatchScoutingCard(activeCount, ovr, chem);
 }
 
+function renderCupSelectorUI() {
+  const gridEl = document.getElementById("cup-selector-grid");
+  const summaryEl = document.getElementById("cup-trophies-summary");
+  const stageEl = document.getElementById("cup-active-stage");
+  if (!gridEl || !stageEl) return;
+
+  const cup = getCupConfig(activeCupId);
+  CUP_ORDER.forEach((id) => stageEl.classList.remove(SPECIAL_CUPS[id].themeClass));
+  stageEl.classList.add(cup.themeClass);
+
+  const trophies = CUP_ORDER.reduce((sum, id) => sum + (getActiveCupState(id).winsCount || 0), 0);
+  if (summaryEl) summaryEl.textContent = `Трофеев выиграно: ${trophies}`;
+
+  gridEl.innerHTML = "";
+  CUP_ORDER.forEach((id) => {
+    const cfg = SPECIAL_CUPS[id];
+    const cs = getActiveCupState(id);
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = `cup-tab-card ${cfg.themeClass}${id === activeCupId ? " active" : ""}`;
+    btn.innerHTML = `
+      <div class="cup-tab-top">
+        <span class="cup-tab-icon">${CUP_ICONS[id] || ""}</span>
+        ${cs.winsCount > 0 ? `<span class="cup-trophy-chip">🏆 ${cs.winsCount}</span>` : ""}
+      </div>
+      <div class="cup-tab-name">${escapeHtml(cfg.name)}</div>
+      <div class="cup-tab-sub">Бонус +${cfg.championBonus}</div>
+    `;
+    btn.addEventListener("click", () => {
+      openTournamentBrief(id);
+    });
+    gridEl.appendChild(btn);
+  });
+}
+
 function renderTournamentUI(activeCount) {
+  renderCupSelectorUI();
+  const cup = getCupConfig(activeCupId);
+  const t = getActiveCupState(activeCupId);
+  const validation = evaluateCupConstraints(activeCupId);
+
+  setElementText("tournament-title", `${cup.name} • Мини-турнир`);
+  setElementText("cup-active-badge", cup.badge);
+  setElementText("cup-active-wins", `Побед: ${t.winsCount || 0}`);
+  setElementText("cup-effect-note", cup.effectNote);
+
+  const bar = document.getElementById("cup-constraints-bar");
+  if (bar) {
+    bar.innerHTML = "";
+    validation.checks.forEach((ch) => {
+      const chip = document.createElement("span");
+      chip.className = `cup-constraint-chip ${ch.ok ? "ok" : "fail"}`;
+      chip.textContent = `${ch.ok ? "✓" : "!"} ${ch.label}`;
+      bar.appendChild(chip);
+    });
+  }
+
   const roundsEl = document.getElementById("tournament-rounds");
   const playBtn = document.getElementById("play-tournament-match-btn");
   const bannerEl = document.getElementById("tournament-banner");
   const subtitleEl = document.getElementById("tournament-subtitle");
-  const progressFillEl = document.getElementById("tournament-progress-fill");
+  const fillEl = document.getElementById("tournament-progress-fill");
   if (!roundsEl || !playBtn || !bannerEl || !subtitleEl) return;
 
-  const t = state.tournament || createFreshTournament();
   roundsEl.innerHTML = "";
-
   const wonCount = t.results.filter((r) => r.outcome === "win").length;
-  if (progressFillEl) {
-    const pct = Math.round((wonCount / TOURNAMENT_ROUNDS.length) * 100);
-    progressFillEl.style.width = `${pct}%`;
-  }
+  if (fillEl) fillEl.style.width = `${Math.round((wonCount / cup.rounds.length) * 100)}%`;
 
-  TOURNAMENT_ROUNDS.forEach((roundCfg, idx) => {
+  cup.rounds.forEach((roundCfg, idx) => {
     const res = t.results[idx];
     const card = document.createElement("div");
     card.className = "round-card";
-
     let badgeText = "Ожидает";
     if (res) {
       card.classList.add(res.outcome === "win" ? "won" : "lost");
@@ -1363,7 +1672,6 @@ function renderTournamentUI(activeCount) {
       card.classList.add("current");
       badgeText = "Текущий";
     }
-
     const statusText = res
       ? res.outcome === "win"
         ? `Победа (${res.myGoals}:${res.oppGoals}) • +${res.reward} монет`
@@ -1373,7 +1681,6 @@ function renderTournamentUI(activeCount) {
       : t.status === "active" && idx === t.currentRoundIndex
         ? `Награда за раунд: +${roundCfg.matchReward}`
         : `Приз: +${roundCfg.matchReward}`;
-
     card.innerHTML = `
       <div class="round-header">
         <span>Раунд ${roundCfg.round} • ${roundCfg.stage}</span>
@@ -1386,10 +1693,10 @@ function renderTournamentUI(activeCount) {
   });
 
   if (t.status === "active") {
-    const currentRound = TOURNAMENT_ROUNDS[t.currentRoundIndex];
-    subtitleEl.textContent = `Раунд ${currentRound.round} из 3 (${currentRound.stage}) • Бонус за финал: +${TOURNAMENT_CHAMPION_BONUS} монет`;
-    playBtn.textContent = `Сыграть раунд ${currentRound.round}`;
-    playBtn.disabled = activeCount < 11;
+    const cr = cup.rounds[t.currentRoundIndex];
+    subtitleEl.textContent = `Раунд ${cr.round} из ${cup.rounds.length} (${cr.stage}) • Бонус: +${cup.championBonus} монет`;
+    playBtn.textContent = `Сыграть раунд ${cr.round}`;
+    playBtn.disabled = !validation.isValid;
     bannerEl.classList.add("hidden");
   } else if (t.status === "champion") {
     subtitleEl.textContent = "Все 3 раунда пройдены! Вы завоевали чемпионский бонус.";
@@ -1397,20 +1704,14 @@ function renderTournamentUI(activeCount) {
     playBtn.disabled = true;
     bannerEl.className = "tournament-banner champion";
     bannerEl.classList.remove("hidden");
-    bannerEl.innerHTML = `
-      <span>🏆 Чемпион мини-турнира! Все 3 матча выиграны.</span>
-      <span>Бонусный приз: +${TOURNAMENT_CHAMPION_BONUS} монет</span>
-    `;
+    bannerEl.innerHTML = `<span>🏆 Чемпион кубка «${escapeHtml(cup.name)}»!</span><span>Бонусный приз: +${cup.championBonus} монет</span>`;
   } else {
     subtitleEl.textContent = "Турнир завершён досрочно. Нажмите «Новый турнир», чтобы начать заново.";
     playBtn.textContent = "Раунд недоступен";
     playBtn.disabled = true;
     bannerEl.className = "tournament-banner eliminated";
     bannerEl.classList.remove("hidden");
-    bannerEl.innerHTML = `
-      <span>Выбывание в раунде ${t.results.length} из 3.</span>
-      <span>Нажмите «Новый турнир» для новой попытки</span>
-    `;
+    bannerEl.innerHTML = `<span>Выбывание в раунде ${t.results.length} из ${cup.rounds.length}.</span><span>Нажмите «Новый турнир»</span>`;
   }
 }
 
@@ -1436,7 +1737,6 @@ function renderMatchStatsAndHistory() {
   if (!historyListEl || !historyCountEl) return;
 
   const history = state.matchHistory || [];
-
   historyCountEl.textContent = `${history.length} ${history.length === 1 ? "матч" : history.length >= 2 && history.length <= 4 ? "матча" : "матчей"}`;
   historyListEl.innerHTML = "";
 
@@ -1448,11 +1748,8 @@ function renderMatchStatsAndHistory() {
   history.forEach((item) => {
     const row = document.createElement("div");
     row.className = "history-item";
-    const scorersText = item.scorers && item.scorers.length > 0
-      ? `Голы: ${item.scorers.join(", ")}`
-      : "Без голов";
+    const scorersText = item.scorers && item.scorers.length > 0 ? `Голы: ${item.scorers.join(", ")}` : "Без голов";
     const modePrefix = item.modeLabel ? `[${item.modeLabel}] ` : "";
-
     row.innerHTML = `
       <div class="history-left">
         <span class="match-outcome-badge ${item.outcomeClass}">${item.outcomeLabel}</span>
@@ -1472,9 +1769,9 @@ function renderMatchesTab() {
   const activeEntries = getActiveSquadPlayers();
   const ovr = calculateSquadOVR(activeEntries);
   const chem = calculateTotalChemistry(activeEntries);
-
   updateMatchControls(activeEntries.length, ovr, chem);
   renderTournamentUI(activeEntries.length);
+  setMatchSubView(matchNavState.view);
 }
 
 function renderStatsTab() {
@@ -1506,9 +1803,7 @@ function renderSquad() {
 
   setElementText("squad-formation-title", formationCfg.title);
   const pitchEl = document.getElementById("pitch");
-  if (pitchEl) {
-    pitchEl.setAttribute("aria-label", `Футбольное поле ${formationCfg.key}`);
-  }
+  if (pitchEl) pitchEl.setAttribute("aria-label", `Футбольное поле ${formationCfg.key}`);
 
   const slotsContainer = document.getElementById("pitch-slots");
   const activeEntries = getActiveSquadPlayers();
@@ -1529,16 +1824,13 @@ function renderSquad() {
       totalChem += chem;
       slotEl.classList.add("filled", `rarity-${player.rarity}`);
 
-      const cardEl = createPlayerCardElement(player);
-
       const overlayEl = document.createElement("div");
       overlayEl.className = "slot-card-overlay";
       overlayEl.innerHTML = `
         <span class="slot-pos-tag">${slot.label}</span>
         <span class="slot-chem-pill">Сыгр: ${chem}/3</span>
       `;
-
-      slotEl.append(cardEl, overlayEl);
+      slotEl.append(createPlayerCardElement(player), overlayEl);
     } else {
       slotEl.innerHTML = `
         <span class="slot-pos-tag">${slot.label}</span>
@@ -1547,8 +1839,7 @@ function renderSquad() {
     }
 
     slotEl.addEventListener("click", () => openSlotPicker(slot.id));
-    const bucket = rowMap.get(slot.row) || rowMap.get("mid");
-    bucket.push(slotEl);
+    (rowMap.get(slot.row) || rowMap.get("mid")).push(slotEl);
   });
 
   if (slotsContainer) {
@@ -1556,7 +1847,6 @@ function renderSquad() {
     rowKeys.forEach((rowKey) => {
       const items = rowMap.get(rowKey) || [];
       if (items.length === 0) return;
-
       const rowEl = document.createElement("div");
       rowEl.className = `pitch-row pitch-row-${rowKey} pitch-row-count-${items.length}`;
       items.forEach((el) => rowEl.appendChild(el));
@@ -1574,52 +1864,33 @@ function renderSquad() {
 
 function pickGoalScorers(activeEntries, goalsCount) {
   if (goalsCount <= 0 || activeEntries.length === 0) return [];
-
   const rowWeights = { fwd: 4.5, mid: 2.5, def_mid: 1.6, def: 0.8, gk: 0.05 };
-  const weightedPool = activeEntries.map(({ slot, player }) => {
-    const posWeight = rowWeights[slot.row] || 1;
-    const shootFactor = ((player.stats && player.stats.SHO) || 75) / 60;
-    return {
-      name: player.name,
-      weight: posWeight * shootFactor
-    };
-  });
-
+  const weightedPool = activeEntries.map(({ slot, player }) => ({
+    name: player.name,
+    weight: (rowWeights[slot.row] || 1) * (((player.stats && player.stats.SHO) || 75) / 60)
+  }));
   const totalWeight = weightedPool.reduce((sum, item) => sum + item.weight, 0);
   const scorersCount = {};
 
   for (let i = 0; i < goalsCount; i++) {
     let rand = Math.random() * totalWeight;
     let chosen = weightedPool[0].name;
-
     for (const item of weightedPool) {
-      if (rand < item.weight) {
-        chosen = item.name;
-        break;
-      }
+      if (rand < item.weight) { chosen = item.name; break; }
       rand -= item.weight;
     }
-
     scorersCount[chosen] = (scorersCount[chosen] || 0) + 1;
   }
-
-  return Object.entries(scorersCount).map(([name, count]) =>
-    count > 1 ? `${name} ×${count}` : name
-  );
+  return Object.entries(scorersCount).map(([name, count]) => count > 1 ? `${name} ×${count}` : name);
 }
 
 function pickWeightedPlayer(activeEntries, rowWeights, statKey, excludeName = "") {
   const pool = activeEntries
     .filter(({ player }) => player.name !== excludeName)
-    .map(({ slot, player }) => {
-      const posW = rowWeights[slot.row] || 1;
-      const statVal = (player.stats && player.stats[statKey]) || 75;
-      return {
-        name: player.name,
-        weight: Math.max(0.1, posW * (statVal / 75))
-      };
-    });
-
+    .map(({ slot, player }) => ({
+      name: player.name,
+      weight: Math.max(0.1, (rowWeights[slot.row] || 1) * (((player.stats && player.stats[statKey]) || 75) / 75))
+    }));
   const source = pool.length > 0 ? pool : activeEntries.map(({ player }) => ({ name: player.name, weight: 1 }));
   const total = source.reduce((acc, item) => acc + item.weight, 0);
   let r = Math.random() * total;
@@ -1637,10 +1908,7 @@ function buildMatchEventsTimeline(activeEntries, opponentName, myGoals, oppGoals
   const takeMinute = (minBound, maxBound) => {
     for (let attempt = 0; attempt < 25; attempt++) {
       const m = Math.floor(minBound + Math.random() * (maxBound - minBound + 1));
-      if (!usedMinutes.has(m)) {
-        usedMinutes.add(m);
-        return m;
-      }
+      if (!usedMinutes.has(m)) { usedMinutes.add(m); return m; }
     }
     const fallback = Math.min(90, Math.max(1, minBound));
     usedMinutes.add(fallback);
@@ -1650,14 +1918,7 @@ function buildMatchEventsTimeline(activeEntries, opponentName, myGoals, oppGoals
   const myGk = activeEntries.find((e) => e.slot.row === "gk")?.player.name || "Голкипер";
   const myDef = pickWeightedPlayer(activeEntries, { def: 4, def_mid: 3, mid: 2, fwd: 0.4, gk: 0.1 }, "DEF");
 
-  events.push({
-    minute: 1,
-    type: "info",
-    tag: "Старт",
-    deltaMy: 0,
-    deltaOpp: 0,
-    text: `Стартовый свисток! Мой клуб начинает встречу против ${opponentName}.`
-  });
+  events.push({ minute: 1, type: "info", tag: "Старт", deltaMy: 0, deltaOpp: 0, text: `Стартовый свисток! Мой клуб начинает встречу против ${opponentName}.` });
 
   for (let i = 0; i < myGoals; i++) {
     const minute = takeMinute(3, 89);
@@ -1668,14 +1929,7 @@ function buildMatchEventsTimeline(activeEntries, opponentName, myGoals, oppGoals
       `${scorer} хладнокровно реализует выход после передачи ${assister}!`,
       `Мощный выстрел ${scorer} из штрафной после розыгрыша с ${assister}!`
     ];
-    events.push({
-      minute,
-      type: "goal_my",
-      tag: "ГОЛ • МЫ",
-      deltaMy: 1,
-      deltaOpp: 0,
-      text: finishes[i % finishes.length]
-    });
+    events.push({ minute, type: "goal_my", tag: "ГОЛ • МЫ", deltaMy: 1, deltaOpp: 0, text: finishes[i % finishes.length] });
   }
 
   for (let i = 0; i < oppGoals; i++) {
@@ -1685,83 +1939,48 @@ function buildMatchEventsTimeline(activeEntries, opponentName, myGoals, oppGoals
       `Рикошет в штрафной площади — ${opponentName} отправляет мяч в сетку.`,
       `Дальний удар игрока ${opponentName} достигает цели.`
     ];
-    events.push({
-      minute,
-      type: "goal_opp",
-      tag: "ГОЛ • СОП.",
-      deltaMy: 0,
-      deltaOpp: 1,
-      text: oppPhrases[i % oppPhrases.length]
-    });
+    events.push({ minute, type: "goal_opp", tag: "ГОЛ • СОП.", deltaMy: 0, deltaOpp: 1, text: oppPhrases[i % oppPhrases.length] });
   }
 
-  const extraCount = 5;
-  for (let i = 0; i < extraCount; i++) {
+  for (let i = 0; i < 5; i++) {
     const minute = takeMinute(6, 87);
     const roll = Math.random();
     if (roll < 0.36) {
       const attacker = pickWeightedPlayer(activeEntries, { fwd: 4, mid: 3, def_mid: 1.8, def: 1, gk: 0.1 }, "SHO");
-      events.push({
-        minute,
-        type: "chance",
-        tag: "Момент",
-        deltaMy: 0,
-        deltaOpp: 0,
-        text: `${attacker} опасно пробивает по воротам — мяч проходит рядом со штангой.`
-      });
+      events.push({ minute, type: "chance", tag: "Момент", deltaMy: 0, deltaOpp: 0, text: `${attacker} опасно пробивает по воротам — мяч проходит рядом со штангой.` });
     } else if (roll < 0.7) {
-      events.push({
-        minute,
-        type: "save",
-        tag: "Сейв",
-        deltaMy: 0,
-        deltaOpp: 0,
-        text: `${myGk} спасает команду после плотного удара ${opponentName}!`
-      });
+      events.push({ minute, type: "save", tag: "Сейв", deltaMy: 0, deltaOpp: 0, text: `${myGk} спасает команду после плотного удара ${opponentName}!` });
     } else {
       const cardPlayer = Math.random() < 0.55 ? myDef : `${opponentName} (игрок)`;
-      events.push({
-        minute,
-        type: "card",
-        tag: "Карточка",
-        deltaMy: 0,
-        deltaOpp: 0,
-        text: `Жёлтая карточка: ${cardPlayer} прерывает опасный проход в центре поля.`
-      });
+      events.push({ minute, type: "card", tag: "Карточка", deltaMy: 0, deltaOpp: 0, text: `Жёлтая карточка: ${cardPlayer} прерывает опасный проход в центре поля.` });
     }
   }
 
   events.sort((a, b) => a.minute - b.minute);
-
-  events.push({
-    minute: 90,
-    type: "whistle",
-    tag: "Финал",
-    deltaMy: 0,
-    deltaOpp: 0,
-    text: `Финальный свисток! Итоговый счёт: Мой клуб ${myGoals} : ${oppGoals} ${opponentName}.`
-  });
-
+  events.push({ minute: 90, type: "whistle", tag: "Финал", deltaMy: 0, deltaOpp: 0, text: `Финальный свисток! Итоговый счёт: Мой клуб ${myGoals} : ${oppGoals} ${opponentName}.` });
   return events;
 }
 
 function formatCurrentTime() {
-  const now = new Date();
-  return now.toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit" });
+  return new Date().toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit" });
 }
 
-function computeScoreline(activeEntries, opponentOvr) {
+function computeScoreline(activeEntries, opponentOvr, simModifiers = null) {
   const ovr = calculateSquadOVR(activeEntries);
   const chem = calculateTotalChemistry(activeEntries);
-  const teamPower = calculateTeamPower(ovr, chem);
+  const chemWeight = simModifiers?.chemistryWeight ?? 1.0;
+  const pressing = simModifiers?.pressingBonus ?? 0;
+  const clutch = simModifiers?.lateClutchBonus ?? 0;
+
+  const teamPower = calculateTeamPower(ovr, Math.min(33, chem * chemWeight)) + pressing;
   const diff = teamPower - opponentOvr;
 
-  const myExpected = Math.max(0.35, 1.65 + diff * 0.11);
-  const oppExpected = Math.max(0.35, 1.65 - diff * 0.11);
+  let myGoals = Math.min(6, Math.max(0, Math.round(Math.max(0.35, 1.65 + diff * 0.11) + (Math.random() - 0.45) * 2.3)));
+  const oppGoals = Math.min(6, Math.max(0, Math.round(Math.max(0.35, 1.65 - diff * 0.11) + (Math.random() - 0.45) * 2.3)));
 
-  const myGoals = Math.min(6, Math.max(0, Math.round(myExpected + (Math.random() - 0.45) * 2.3)));
-  const oppGoals = Math.min(6, Math.max(0, Math.round(oppExpected + (Math.random() - 0.45) * 2.3)));
-
+  if (clutch > 0 && myGoals <= oppGoals && Math.random() < clutch * 1.8) {
+    myGoals = Math.min(6, oppGoals + 1);
+  }
   return { myGoals, oppGoals };
 }
 
@@ -1794,8 +2013,7 @@ function recordMatchResult({ opponentName, myGoals, oppGoals, baseReward, bonusR
   state.matchStats.goalsAgainst += safeOppGoals;
 
   const totalReward = reward + bonusReward;
-  const activeEntries = getActiveSquadPlayers();
-  const scorers = pickGoalScorers(activeEntries, safeMyGoals);
+  const scorers = pickGoalScorers(getActiveSquadPlayers(), safeMyGoals);
 
   state.matchHistory.unshift({
     id: `${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
@@ -1816,17 +2034,7 @@ function recordMatchResult({ opponentName, myGoals, oppGoals, baseReward, bonusR
   updateHeaderUI();
   renderStatsTab();
 
-  lastCompletedMatchView = {
-    opponentName,
-    myGoals: safeMyGoals,
-    oppGoals: safeOppGoals,
-    outcomeClass,
-    outcomeLabel,
-    reward: totalReward,
-    bonusReward,
-    scorers,
-    modeLabel
-  };
+  lastCompletedMatchView = { opponentName, myGoals: safeMyGoals, oppGoals: safeOppGoals, outcomeClass, outcomeLabel, reward: totalReward, bonusReward, scorers, modeLabel };
 
   const resultEl = document.getElementById("match-result");
   if (resultEl) {
@@ -1846,17 +2054,9 @@ function recordMatchResult({ opponentName, myGoals, oppGoals, baseReward, bonusR
         <button id="reopen-match-sim-btn" class="btn-ghost" type="button">Меню матча</button>
       </div>
     `;
-
     const reopenBtn = document.getElementById("reopen-match-sim-btn");
-    if (reopenBtn) {
-      reopenBtn.addEventListener("click", () => {
-        if (lastCompletedMatchView) {
-          openCompletedMatchReview(lastCompletedMatchView);
-        }
-      });
-    }
+    if (reopenBtn) reopenBtn.addEventListener("click", () => { if (lastCompletedMatchView) openCompletedMatchReview(lastCompletedMatchView); });
   }
-
   return { outcomeKey, totalReward };
 }
 
@@ -1965,11 +2165,10 @@ function stepMatchSimulation() {
     return;
   }
 
-  const delay = sim.speed === 2 ? 320 : 680;
-  matchSimTimer = setTimeout(stepMatchSimulation, delay);
+  matchSimTimer = setTimeout(stepMatchSimulation, sim.speed === 2 ? 320 : 680);
 }
 
-function startMatchSimulationModal({ title, badge, opponentName, opponentOvr, baseReward, bonusReward = 0, modeLabel = "", onComplete = null }) {
+function startMatchSimulationModal({ title, badge, opponentName, opponentOvr, baseReward, bonusReward = 0, modeLabel = "", simModifiers = null, onComplete = null }) {
   const activeEntries = getActiveSquadPlayers();
   if (activeEntries.length < 11) return;
 
@@ -1977,27 +2176,10 @@ function startMatchSimulationModal({ title, badge, opponentName, opponentOvr, ba
   const ovr = calculateSquadOVR(activeEntries);
   const chem = calculateTotalChemistry(activeEntries);
   const myPower = calculateTeamPower(ovr, chem).toFixed(1);
-  const { myGoals, oppGoals } = computeScoreline(activeEntries, opponentOvr);
+  const { myGoals, oppGoals } = computeScoreline(activeEntries, opponentOvr, simModifiers);
   const events = buildMatchEventsTimeline(activeEntries, opponentName, myGoals, oppGoals);
 
-  activeMatchSim = {
-    title,
-    badge,
-    opponentName,
-    opponentOvr,
-    myGoals,
-    oppGoals,
-    baseReward,
-    bonusReward,
-    modeLabel,
-    events,
-    nextIndex: 0,
-    liveMy: 0,
-    liveOpp: 0,
-    speed: 1,
-    settled: false,
-    onComplete
-  };
+  activeMatchSim = { title, badge, opponentName, opponentOvr, myGoals, oppGoals, baseReward, bonusReward, modeLabel, events, nextIndex: 0, liveMy: 0, liveOpp: 0, speed: 1, settled: false, onComplete };
 
   setElementText("match-sim-mode-badge", badge || "МАТЧ");
   setElementText("match-sim-title", title);
@@ -2056,20 +2238,15 @@ function openCompletedMatchReview(viewData) {
 }
 
 function closeMatchSimModal() {
-  if (activeMatchSim && !activeMatchSim.settled) {
-    finalizeMatchSimulation();
-  }
+  if (activeMatchSim && !activeMatchSim.settled) finalizeMatchSimulation();
   clearMatchSimTimer();
   const modalEl = document.getElementById("match-sim-modal");
   if (modalEl) modalEl.classList.add("hidden");
 }
 
 function simulateMatch() {
-  const activeEntries = getActiveSquadPlayers();
-  if (activeEntries.length < 11) return;
-
-  const selectEl = document.getElementById("opponent-select");
-  const opponentKey = selectEl ? selectEl.value : "amateur";
+  if (getActiveSquadPlayers().length < 11) return;
+  const opponentKey = document.getElementById("opponent-select")?.value || "amateur";
   const opponent = OPPONENTS[opponentKey] || OPPONENTS.amateur;
 
   startMatchSimulationModal({
@@ -2088,52 +2265,37 @@ function simulateMatch() {
 }
 
 function playTournamentRound() {
-  const activeEntries = getActiveSquadPlayers();
-  if (activeEntries.length < 11) return;
-
-  const t = state.tournament;
+  if (getActiveSquadPlayers().length < 11 || !evaluateCupConstraints(activeCupId).isValid) return;
+  const cup = getCupConfig(activeCupId);
+  const t = getActiveCupState(activeCupId);
   if (!t || t.status !== "active") return;
-
-  const roundCfg = TOURNAMENT_ROUNDS[t.currentRoundIndex];
+  const roundCfg = cup.rounds[t.currentRoundIndex];
   if (!roundCfg) return;
-
-  const isFinalRound = t.currentRoundIndex === TOURNAMENT_ROUNDS.length - 1;
+  const isFinal = t.currentRoundIndex === cup.rounds.length - 1;
 
   startMatchSimulationModal({
-    title: `Кубок вызова • ${roundCfg.stage} vs ${roundCfg.opponentName}`,
-    badge: `РАУНД ${roundCfg.round} ИЗ 3`,
+    title: `${cup.name} • ${roundCfg.stage} vs ${roundCfg.opponentName}`,
+    badge: `${cup.badge} • Р${roundCfg.round}/${cup.rounds.length}`,
     opponentName: roundCfg.opponentName,
     opponentOvr: roundCfg.ovr,
     baseReward: roundCfg.matchReward,
-    bonusReward: 0,
-    modeLabel: `Турнир Р${roundCfg.round}`,
+    modeLabel: `${cup.name} Р${roundCfg.round}`,
+    simModifiers: cup.simModifiers,
     onComplete: (outcomeKey, totalReward, myGoals, oppGoals) => {
+      let roundTotal = totalReward;
       if (outcomeKey === "win") {
-        let roundTotalReward = totalReward;
-        if (isFinalRound) {
-          state.coins += TOURNAMENT_CHAMPION_BONUS;
-          roundTotalReward += TOURNAMENT_CHAMPION_BONUS;
+        if (isFinal) {
+          state.coins += cup.championBonus;
+          roundTotal += cup.championBonus;
           t.status = "champion";
+          t.winsCount = (t.winsCount || 0) + 1;
         }
-        t.results.push({
-          round: roundCfg.round,
-          outcome: "win",
-          myGoals,
-          oppGoals,
-          reward: roundTotalReward
-        });
+        t.results.push({ round: roundCfg.round, outcome: "win", myGoals, oppGoals, reward: roundTotal });
         t.currentRoundIndex += 1;
       } else {
-        t.results.push({
-          round: roundCfg.round,
-          outcome: outcomeKey,
-          myGoals,
-          oppGoals,
-          reward: totalReward
-        });
+        t.results.push({ round: roundCfg.round, outcome: outcomeKey, myGoals, oppGoals, reward: roundTotal });
         t.status = "eliminated";
       }
-
       saveState();
       updateHeaderUI();
       renderMatchesTab();
@@ -2143,7 +2305,8 @@ function playTournamentRound() {
 }
 
 function restartTournament() {
-  state.tournament = createFreshTournament();
+  const prevWins = getActiveCupState(activeCupId).winsCount || 0;
+  state.cups[activeCupId] = { ...createFreshCupState(), winsCount: prevWins };
   saveState();
   renderMatchesTab();
   renderHomeTab();
@@ -2162,20 +2325,13 @@ function openSlotPicker(slotId) {
 
   titleEl.textContent = `Позиция: ${slot.label} (${state.formation})`;
   subtitleEl.textContent = `Игроков в клубе: ${state.clubIds.length}`;
-
-  if (state.squad[slotId]) {
-    removeBtn.classList.remove("hidden");
-  } else {
-    removeBtn.classList.add("hidden");
-  }
+  removeBtn.classList.toggle("hidden", !state.squad[slotId]);
 
   listEl.innerHTML = "";
   const assignedMap = new Map();
-  Object.entries(state.squad).forEach(([sId, pId]) => {
-    if (pId) assignedMap.set(pId, sId);
-  });
+  Object.entries(state.squad).forEach(([sId, pId]) => { if (pId) assignedMap.set(pId, sId); });
 
-  const clubPlayers = PLAYERS_DB
+  const clubPlayers = DB_LIST
     .filter((p) => state.clubIds.includes(p.id))
     .sort((a, b) => {
       const aMatch = isPositionMatch(a.position, slot.label) ? 1 : 0;
@@ -2193,9 +2349,7 @@ function openSlotPicker(slotId) {
       item.className = "picker-item";
 
       const existingSlotId = assignedMap.get(player.id);
-      const existingSlot = existingSlotId
-        ? getFormationSlots().find((s) => s.id === existingSlotId)
-        : null;
+      const existingSlot = existingSlotId ? getFormationSlots().find((s) => s.id === existingSlotId) : null;
       const posFit = isPositionMatch(player.position, slot.label);
 
       let statusTag = posFit ? "Родная позиция" : "Неродная позиция";
@@ -2218,27 +2372,23 @@ function openSlotPicker(slotId) {
         </div>
         <span class="${tagClass}">${escapeHtml(statusTag)}</span>
       `;
-
       item.addEventListener("click", () => assignPlayerToSlot(slotId, player.id));
       listEl.appendChild(item);
     });
   }
-
   modal.classList.remove("hidden");
 }
 
 function closeSlotPicker() {
   activeSlotId = null;
-  document.getElementById("player-picker-modal").classList.add("hidden");
+  const modal = document.getElementById("player-picker-modal");
+  if (modal) modal.classList.add("hidden");
 }
 
 function assignPlayerToSlot(slotId, playerId) {
   Object.keys(state.squad).forEach((key) => {
-    if (state.squad[key] === playerId) {
-      state.squad[key] = null;
-    }
+    if (state.squad[key] === playerId) state.squad[key] = null;
   });
-
   state.squad[slotId] = playerId;
   saveState();
   closeSlotPicker();
@@ -2258,38 +2408,22 @@ function clearActiveSlot() {
 function autoBuildSquad() {
   const newSquad = createEmptySquad(state.formation);
   const usedIds = new Set();
-  const availablePlayers = PLAYERS_DB
-    .filter((p) => state.clubIds.includes(p.id))
-    .sort((a, b) => b.rating - a.rating);
-
+  const availablePlayers = DB_LIST.filter((p) => state.clubIds.includes(p.id)).sort((a, b) => b.rating - a.rating);
   const slots = getFormationSlots(state.formation);
 
   slots.forEach((slot) => {
     const exact = availablePlayers.find((p) => !usedIds.has(p.id) && p.position === slot.label);
-    if (exact) {
-      newSquad[slot.id] = exact.id;
-      usedIds.add(exact.id);
-    }
+    if (exact) { newSquad[slot.id] = exact.id; usedIds.add(exact.id); }
   });
-
   slots.forEach((slot) => {
     if (newSquad[slot.id]) return;
-    const compatible = availablePlayers.find(
-      (p) => !usedIds.has(p.id) && isPositionMatch(p.position, slot.label)
-    );
-    if (compatible) {
-      newSquad[slot.id] = compatible.id;
-      usedIds.add(compatible.id);
-    }
+    const compatible = availablePlayers.find((p) => !usedIds.has(p.id) && isPositionMatch(p.position, slot.label));
+    if (compatible) { newSquad[slot.id] = compatible.id; usedIds.add(compatible.id); }
   });
-
   slots.forEach((slot) => {
     if (newSquad[slot.id]) return;
     const fallback = availablePlayers.find((p) => !usedIds.has(p.id));
-    if (fallback) {
-      newSquad[slot.id] = fallback.id;
-      usedIds.add(fallback.id);
-    }
+    if (fallback) { newSquad[slot.id] = fallback.id; usedIds.add(fallback.id); }
   });
 
   state.squad = newSquad;
@@ -2307,20 +2441,14 @@ function clearSquad() {
 
 function switchTab(tabName) {
   activeTab = tabName;
-
   document.querySelectorAll(".tab-panel").forEach((panel) => {
     panel.classList.toggle("active", panel.id === `tab-${tabName}`);
   });
 
-  if (tabName === "home") {
-    renderHomeTab();
-  } else if (tabName === "club") {
-    setClubSubview(clubSubview);
-  } else if (tabName === "matches") {
-    renderMatchesTab();
-  } else if (tabName === "stats") {
-    renderStatsTab();
-  }
+  if (tabName === "home") renderHomeTab();
+  else if (tabName === "club") setClubSubview(clubSubview);
+  else if (tabName === "matches") renderMatchesTab();
+  else if (tabName === "stats") renderStatsTab();
 }
 
 function resetAllState() {
@@ -2335,17 +2463,19 @@ function resetAllState() {
     squad: createEmptySquad(DEFAULT_FORMATION_KEY),
     matchStats: createEmptyMatchStats(),
     matchHistory: [],
-    tournament: createFreshTournament()
+    tournament: createFreshTournament(),
+    cups: normalizeCupsState(null, null)
   };
+  matchNavState.view = "hub";
+  matchNavState.inspectedCupId = null;
+  matchNavState.enrolledCups = {};
   lastRevealSession = null;
   clubPage = 1;
   markClubDirty();
 
   closeRevealModal();
   closeSlotPicker();
-  const simModalEl = document.getElementById("match-sim-modal");
-  if (simModalEl) simModalEl.classList.add("hidden");
-
+  document.getElementById("match-sim-modal")?.classList.add("hidden");
   const matchResultEl = document.getElementById("match-result");
   if (matchResultEl) {
     matchResultEl.classList.add("hidden");
@@ -2365,14 +2495,12 @@ function updateHeaderUI() {
   setElementText("coins-display", state.coins);
 
   document.querySelectorAll(".open-pack-btn").forEach((btn) => {
-    const packType = btn.dataset.pack;
-    const cost = PACK_CONFIG[packType].cost;
+    const cost = PACK_CONFIG[btn.dataset.pack]?.cost ?? 0;
     btn.disabled = state.coins < cost;
   });
 
   document.querySelectorAll(".craft-btn").forEach((btn) => {
-    const craftKey = btn.dataset.craft;
-    const cost = CRAFT_CONFIG[craftKey].cost;
+    const cost = CRAFT_CONFIG[btn.dataset.craft]?.cost ?? 0;
     btn.disabled = state.coins < cost;
   });
 
@@ -2384,126 +2512,62 @@ function updateHeaderUI() {
   renderHomeTab();
 }
 
-document.querySelectorAll("[data-go-home]").forEach((btn) => {
-  btn.addEventListener("click", () => switchTab("home"));
-});
+document.querySelectorAll("[data-go-home]").forEach((btn) => btn.addEventListener("click", () => switchTab("home")));
+document.getElementById("logo-home-btn")?.addEventListener("click", () => switchTab("home"));
+document.getElementById("home-cta-packs")?.addEventListener("click", () => switchTab("packs"));
+document.getElementById("home-cta-club")?.addEventListener("click", () => { clubSubview = "hub"; switchTab("club"); });
+document.getElementById("home-cta-matches")?.addEventListener("click", () => { matchNavState.view = "hub"; switchTab("matches"); });
+document.getElementById("home-cta-stats")?.addEventListener("click", () => switchTab("stats"));
 
-const logoHomeBtn = document.getElementById("logo-home-btn");
-if (logoHomeBtn) {
-  logoHomeBtn.addEventListener("click", () => switchTab("home"));
-}
+document.getElementById("open-squad-subview-btn")?.addEventListener("click", () => setClubSubview("squad"));
+document.getElementById("open-cards-subview-btn")?.addEventListener("click", () => setClubSubview("cards"));
+document.getElementById("back-from-squad-btn")?.addEventListener("click", () => setClubSubview("hub"));
+document.getElementById("back-from-cards-btn")?.addEventListener("click", () => setClubSubview("hub"));
+document.getElementById("go-to-squad-from-matches-btn")?.addEventListener("click", () => { switchTab("club"); setClubSubview("squad"); });
 
-const homeCtaPacks = document.getElementById("home-cta-packs");
-if (homeCtaPacks) {
-  homeCtaPacks.addEventListener("click", () => switchTab("packs"));
-}
+document.getElementById("add-coins-btn")?.addEventListener("click", () => { state.coins += TEST_COINS_BONUS; saveState(); updateHeaderUI(); });
+document.getElementById("reset-state-btn")?.addEventListener("click", resetAllState);
 
-const homeCtaClub = document.getElementById("home-cta-club");
-if (homeCtaClub) {
-  homeCtaClub.addEventListener("click", () => {
-    clubSubview = "hub";
-    switchTab("club");
-  });
-}
+document.querySelectorAll(".open-pack-btn").forEach((btn) => btn.addEventListener("click", () => openPack(btn.dataset.pack)));
+document.querySelectorAll(".craft-btn").forEach((btn) => btn.addEventListener("click", () => craftGuaranteedRarity(btn.dataset.craft)));
 
-const homeCtaMatches = document.getElementById("home-cta-matches");
-if (homeCtaMatches) {
-  homeCtaMatches.addEventListener("click", () => switchTab("matches"));
-}
+document.getElementById("filter-position")?.addEventListener("change", (e) => { filters.position = e.target.value; clubPage = 1; renderClub(true); });
+document.getElementById("filter-rarity")?.addEventListener("change", (e) => { filters.rarity = e.target.value; clubPage = 1; renderClub(true); });
+document.getElementById("formation-select")?.addEventListener("change", (e) => changeFormation(e.target.value));
 
-const homeCtaStats = document.getElementById("home-cta-stats");
-if (homeCtaStats) {
-  homeCtaStats.addEventListener("click", () => switchTab("stats"));
-}
+document.getElementById("auto-build-btn")?.addEventListener("click", autoBuildSquad);
+document.getElementById("clear-squad-btn")?.addEventListener("click", clearSquad);
+document.getElementById("opponent-select")?.addEventListener("change", () => renderMatchesTab());
+document.getElementById("play-match-btn")?.addEventListener("click", simulateMatch);
+document.getElementById("play-tournament-match-btn")?.addEventListener("click", playTournamentRound);
+document.getElementById("restart-tournament-btn")?.addEventListener("click", restartTournament);
+document.getElementById("cup-autobuild-btn")?.addEventListener("click", () => autoBuildSquadForCup(activeCupId));
 
-document.getElementById("open-squad-subview-btn").addEventListener("click", () => {
-  setClubSubview("squad");
-});
+document.getElementById("close-match-sim-btn")?.addEventListener("click", closeMatchSimModal);
+document.getElementById("match-sim-backdrop")?.addEventListener("click", closeMatchSimModal);
+document.getElementById("match-sim-done-btn")?.addEventListener("click", closeMatchSimModal);
+document.getElementById("match-skip-btn")?.addEventListener("click", finalizeMatchSimulation);
 
-document.getElementById("open-cards-subview-btn").addEventListener("click", () => {
-  setClubSubview("cards");
-});
-
-document.getElementById("back-from-squad-btn").addEventListener("click", () => {
-  setClubSubview("hub");
-});
-
-document.getElementById("back-from-cards-btn").addEventListener("click", () => {
-  setClubSubview("hub");
-});
-
-document.getElementById("go-to-squad-from-matches-btn").addEventListener("click", () => {
-  switchTab("club");
-  setClubSubview("squad");
-});
-
-document.getElementById("add-coins-btn").addEventListener("click", () => {
-  state.coins += TEST_COINS_BONUS;
-  saveState();
-  updateHeaderUI();
-});
-
-document.getElementById("reset-state-btn").addEventListener("click", resetAllState);
-
-document.querySelectorAll(".open-pack-btn").forEach((btn) => {
-  btn.addEventListener("click", () => openPack(btn.dataset.pack));
-});
-
-document.querySelectorAll(".craft-btn").forEach((btn) => {
-  btn.addEventListener("click", () => craftGuaranteedRarity(btn.dataset.craft));
-});
-
-document.getElementById("filter-position").addEventListener("change", (e) => {
-  filters.position = e.target.value;
-  clubPage = 1;
-  renderClub(true);
-});
-
-document.getElementById("filter-rarity").addEventListener("change", (e) => {
-  filters.rarity = e.target.value;
-  clubPage = 1;
-  renderClub(true);
-});
-
-document.getElementById("formation-select").addEventListener("change", (e) => {
-  changeFormation(e.target.value);
-});
-
-document.getElementById("auto-build-btn").addEventListener("click", autoBuildSquad);
-document.getElementById("clear-squad-btn").addEventListener("click", clearSquad);
-document.getElementById("opponent-select").addEventListener("change", () => {
-  renderMatchesTab();
-});
-document.getElementById("play-match-btn").addEventListener("click", simulateMatch);
-document.getElementById("play-tournament-match-btn").addEventListener("click", playTournamentRound);
-document.getElementById("restart-tournament-btn").addEventListener("click", restartTournament);
-
-document.getElementById("close-match-sim-btn").addEventListener("click", closeMatchSimModal);
-document.getElementById("match-sim-backdrop").addEventListener("click", closeMatchSimModal);
-document.getElementById("match-sim-done-btn").addEventListener("click", closeMatchSimModal);
-document.getElementById("match-skip-btn").addEventListener("click", finalizeMatchSimulation);
-
-document.getElementById("match-speed-1x-btn").addEventListener("click", () => {
+document.getElementById("match-speed-1x-btn")?.addEventListener("click", () => {
   if (activeMatchSim) activeMatchSim.speed = 1;
   document.getElementById("match-speed-1x-btn").className = "btn-small active-speed";
   document.getElementById("match-speed-2x-btn").className = "btn-ghost";
 });
-
-document.getElementById("match-speed-2x-btn").addEventListener("click", () => {
+document.getElementById("match-speed-2x-btn")?.addEventListener("click", () => {
   if (activeMatchSim) activeMatchSim.speed = 2;
   document.getElementById("match-speed-2x-btn").className = "btn-small active-speed";
   document.getElementById("match-speed-1x-btn").className = "btn-ghost";
 });
 
-document.getElementById("close-picker-btn").addEventListener("click", closeSlotPicker);
-document.getElementById("picker-backdrop").addEventListener("click", closeSlotPicker);
-document.getElementById("remove-from-slot-btn").addEventListener("click", clearActiveSlot);
+document.getElementById("close-picker-btn")?.addEventListener("click", closeSlotPicker);
+document.getElementById("picker-backdrop")?.addEventListener("click", closeSlotPicker);
+document.getElementById("remove-from-slot-btn")?.addEventListener("click", clearActiveSlot);
 
-document.getElementById("close-reveal-modal-btn").addEventListener("click", closeRevealModal);
-document.getElementById("reveal-modal-backdrop").addEventListener("click", closeRevealModal);
-document.getElementById("modal-done-btn").addEventListener("click", closeRevealModal);
-document.getElementById("modal-reveal-all-btn").addEventListener("click", revealAllModalCards);
-document.getElementById("modal-buy-again-btn").addEventListener("click", () => {
+document.getElementById("close-reveal-modal-btn")?.addEventListener("click", closeRevealModal);
+document.getElementById("reveal-modal-backdrop")?.addEventListener("click", closeRevealModal);
+document.getElementById("modal-done-btn")?.addEventListener("click", closeRevealModal);
+document.getElementById("modal-reveal-all-btn")?.addEventListener("click", revealAllModalCards);
+document.getElementById("modal-buy-again-btn")?.addEventListener("click", () => {
   if (!lastRevealSession || typeof lastRevealSession.retryAction !== "function") return;
   if (typeof lastRevealSession.cost === "number" && state.coins < lastRevealSession.cost) return;
   closeRevealModal();
@@ -2516,16 +2580,13 @@ document.addEventListener("keydown", (e) => {
     const revealModal = document.getElementById("pack-reveal-modal");
     const matchSimModal = document.getElementById("match-sim-modal");
 
-    if (pickerModal && !pickerModal.classList.contains("hidden")) {
-      closeSlotPicker();
-    } else if (matchSimModal && !matchSimModal.classList.contains("hidden")) {
-      closeMatchSimModal();
-    } else if (revealModal && !revealModal.classList.contains("hidden")) {
-      closeRevealModal();
-    }
+    if (pickerModal && !pickerModal.classList.contains("hidden")) closeSlotPicker();
+    else if (matchSimModal && !matchSimModal.classList.contains("hidden")) closeMatchSimModal();
+    else if (revealModal && !revealModal.classList.contains("hidden")) closeRevealModal();
   }
 });
 
+bindMatchSubNavigation();
 renderPackArtworks();
 updateHeaderUI();
 renderSquad();

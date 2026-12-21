@@ -23,7 +23,6 @@
   </header>
 
   <main class="container">
-    <!-- Главная страница -->
     <section id="tab-home" class="tab-panel active">
       <div class="home-hero">
         <div class="home-hero-main">
@@ -44,7 +43,7 @@
             </button>
             <button id="home-cta-matches" class="home-nav-card" type="button">
               <span class="home-nav-title">Матчи</span>
-              <span class="home-nav-desc">Матчи по сложности и мини-турнир</span>
+              <span class="home-nav-desc">Матчи по сложности, кубки и мини-турнир</span>
             </button>
             <button id="home-cta-stats" class="home-nav-card" type="button">
               <span class="home-nav-title">Статистика</span>
@@ -86,7 +85,6 @@
       </div>
     </section>
 
-    <!-- Раздел: Паки и гарантированный обмен -->
     <section id="tab-packs" class="tab-panel">
       <div class="subpage-topbar">
         <button class="btn-ghost subpage-back-btn" data-go-home type="button">← На главную</button>
@@ -152,7 +150,6 @@
       </section>
     </section>
 
-    <!-- Раздел: Мой клуб -->
     <section id="tab-club" class="tab-panel">
       <div id="club-hub-view" class="club-hub-view">
         <div class="club-header">
@@ -278,7 +275,6 @@
         </div>
       </div>
 
-      <!-- Подраздел 1: Сборка состава -->
       <div id="club-squad-view" class="hidden">
         <div class="squad-header">
           <div>
@@ -329,7 +325,6 @@
         </div>
       </div>
 
-      <!-- Подраздел 2: Просмотр всех карт -->
       <div id="club-cards-view" class="hidden">
         <div class="club-header">
           <div>
@@ -366,13 +361,12 @@
       </div>
     </section>
 
-    <!-- Раздел: Матчи по сложности и мини-турнир -->
     <section id="tab-matches" class="tab-panel">
       <div class="matches-hero">
         <div class="matches-hero-top">
           <div>
             <button class="btn-ghost club-back-btn" data-go-home type="button">← На главную</button>
-            <h2>Матчи и мини-турнир</h2>
+            <h2>Матчи</h2>
             <p id="match-hint" class="club-subtitle">
               Выставите 11 игроков во вкладке «Мой клуб → Состав», чтобы играть матчи
             </p>
@@ -406,76 +400,166 @@
         </div>
       </div>
 
-      <section class="tournament-panel" aria-label="Мини-турнир из 3 матчей">
-        <div class="tournament-top">
-          <div>
-            <span class="section-eyebrow">Challenge Cup • 3 раунда</span>
-            <h3>Кубок вызова • Мини-турнир</h3>
-            <p id="tournament-subtitle" class="club-subtitle">
-              Пройдите 3 раунда подряд и получите бонусный приз +1500 монет за победу в турнире
-            </p>
-          </div>
-          <div class="tournament-actions">
-            <button id="play-tournament-match-btn" class="btn-match" type="button" disabled>
-              Сыграть раунд 1
-            </button>
-            <button id="restart-tournament-btn" class="btn-ghost" type="button">
-              Новый турнир
-            </button>
-          </div>
-        </div>
+      <div id="matches-hub-view" class="matches-mode-grid">
+        <button id="open-tournaments-mode-btn" class="matches-mode-card matches-mode-tournaments" type="button">
+          <span class="section-eyebrow">Special Cups</span>
+          <h3>Турниры</h3>
+          <p>Кубки с требованиями к составу, сеткой из 3 раундов и крупным призом</p>
+          <span id="matches-hub-trophies" class="cup-trophies-pill">Трофеев: 0 / 5</span>
+        </button>
 
-        <div class="tournament-progress-bar-wrap" aria-hidden="true">
-          <div id="tournament-progress-fill" class="tournament-progress-fill"></div>
-        </div>
+        <button id="open-difficulty-mode-btn" class="matches-mode-card matches-mode-difficulty" type="button">
+          <span class="section-eyebrow">Quick Match</span>
+          <h3>Матчи по сложности</h3>
+          <p>Одиночные встречи от Amateur XI до Legends XI с оценкой шансов и монетами</p>
+          <span class="club-hub-cta">Открыть режим →</span>
+        </button>
+      </div>
 
-        <div id="tournament-rounds" class="tournament-rounds"></div>
-        <div id="tournament-banner" class="tournament-banner hidden"></div>
-      </section>
-
-      <section class="match-panel" aria-label="Симуляция матча по сложности">
-        <div class="match-controls">
-          <div class="match-info">
-            <span class="section-eyebrow">Quick Match</span>
-            <h3>Матчи по сложности</h3>
-            <p class="club-subtitle">Выберите уровень соперника, оцените расклад сил и начните встречу</p>
+      <div id="matches-tournaments-list-view" class="hidden">
+        <section class="tournament-panel" aria-label="Список турниров клуба">
+          <div class="cup-selector-header">
+            <div class="matches-subnav-left">
+              <button id="back-from-tournaments-list-btn" class="btn-ghost" type="button">← К режимам</button>
+              <div>
+                <span class="section-eyebrow">Special Cups</span>
+                <h3>Все турниры</h3>
+                <p class="club-subtitle">Выберите турнир, чтобы посмотреть условия, награду и подать заявку</p>
+              </div>
+            </div>
+            <div id="cup-trophies-summary" class="cup-trophies-pill">Трофеев: 0 / 5</div>
           </div>
 
-          <div class="match-actions">
-            <select id="opponent-select" class="filter-select" aria-label="Выбор соперника">
-              <option value="amateur">Amateur XI (OVR 84 • Награда: 300)</option>
-              <option value="pro">Pro Club (OVR 94 • Награда: 550)</option>
-              <option value="world_class">World Class (OVR 106 • Награда: 900)</option>
-              <option value="legends">Legends XI (OVR 118 • Награда: 1450)</option>
-            </select>
-            <button id="play-match-btn" class="btn-match" type="button" disabled>Сыграть матч</button>
-          </div>
-        </div>
+          <div id="cup-selector-grid" class="cup-selector-grid" role="list" aria-label="Список турниров"></div>
+        </section>
+      </div>
 
-        <div id="match-scouting-card" class="match-scouting-card">
-          <div class="scouting-side">
-            <span class="scouting-badge">Мой клуб</span>
-            <strong id="scouting-my-name" class="scouting-title">Схема 4-3-3</strong>
-            <span id="scouting-my-ovr" class="scouting-sub">OVR 0 • Сыгр. 0/33</span>
+      <div id="matches-tournament-brief-view" class="hidden">
+        <section class="tournament-panel" aria-label="Условия турнира">
+          <div class="matches-subnav-row">
+            <button id="back-from-tournament-brief-btn" class="btn-ghost" type="button">← Все турниры</button>
           </div>
 
-          <div class="scouting-vs">
-            <span class="vs-pill">VS</span>
-            <span id="scouting-win-chance" class="scouting-chance">Шанс победы: —</span>
+          <div id="cup-brief-card" class="cup-active-stage cup-brief-card">
+            <div class="cup-stage-meta">
+              <span id="brief-cup-badge" class="cup-badge">КУБОК</span>
+              <span id="brief-cup-wins" class="cup-wins-badge">Побед: 0</span>
+            </div>
+            <h3 id="brief-cup-title">Название турнира</h3>
+            <p id="brief-cup-desc" class="club-subtitle"></p>
+
+            <div class="cup-brief-grid">
+              <div class="cup-brief-box">
+                <span class="readiness-label">Условия и состав</span>
+                <div id="brief-cup-constraints" class="cup-constraints-bar"></div>
+              </div>
+              <div class="cup-brief-box">
+                <span class="readiness-label">Вознаграждение</span>
+                <strong id="brief-cup-reward" class="cup-brief-reward">+1500 монет</strong>
+              </div>
+            </div>
+
+            <div id="brief-cup-effect" class="cup-effect-note"></div>
+
+            <div class="tournament-actions">
+              <button id="brief-autobuild-btn" class="btn-small" type="button">Автосборка под кубок</button>
+              <button id="accept-tournament-btn" class="btn-match" type="button">Участвовать в турнире</button>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <div id="matches-tournament-play-view" class="hidden">
+        <section class="tournament-panel" aria-label="Ход турнира">
+          <div class="matches-subnav-row">
+            <button id="back-from-tournament-play-btn" class="btn-ghost" type="button">← Все турниры</button>
+            <button id="open-tournament-brief-btn" class="btn-ghost" type="button">Условия и приз</button>
           </div>
 
-          <div class="scouting-side scouting-side-right">
-            <span class="scouting-badge scouting-badge-opp">Соперник</span>
-            <strong id="scouting-opp-name" class="scouting-title">Amateur XI</strong>
-            <span id="scouting-opp-meta" class="scouting-sub">OVR 84 • Приз: +300</span>
-          </div>
-        </div>
+          <div id="cup-active-stage" class="cup-active-stage">
+            <div class="tournament-top">
+              <div>
+                <div class="cup-stage-meta">
+                  <span id="cup-active-badge" class="cup-badge">КУБОК</span>
+                  <span id="cup-active-wins" class="cup-wins-badge">Побед: 0</span>
+                </div>
+                <h3 id="tournament-title">Кубок вызова • Мини-турнир</h3>
+                <p id="tournament-subtitle" class="club-subtitle">
+                  Пройдите 3 раунда подряд и получите бонусный приз +1500 монет за победу в турнире
+                </p>
+              </div>
+              <div class="tournament-actions">
+                <button id="cup-autobuild-btn" class="btn-small" type="button">Автосборка под кубок</button>
+                <button id="play-tournament-match-btn" class="btn-match" type="button" disabled>
+                  Сыграть раунд 1
+                </button>
+                <button id="restart-tournament-btn" class="btn-ghost" type="button">
+                  Новый турнир
+                </button>
+              </div>
+            </div>
 
-        <div id="match-result" class="match-result hidden"></div>
-      </section>
+            <div id="cup-constraints-bar" class="cup-constraints-bar"></div>
+            <div id="cup-effect-note" class="cup-effect-note"></div>
+
+            <div class="tournament-progress-bar-wrap" aria-hidden="true">
+              <div id="tournament-progress-fill" class="tournament-progress-fill"></div>
+            </div>
+
+            <div id="tournament-rounds" class="tournament-rounds"></div>
+            <div id="tournament-banner" class="tournament-banner hidden"></div>
+          </div>
+        </section>
+      </div>
+
+      <div id="matches-difficulty-view" class="hidden">
+        <section class="match-panel" aria-label="Симуляция матча по сложности">
+          <div class="matches-subnav-row">
+            <button id="back-from-difficulty-btn" class="btn-ghost" type="button">← К режимам</button>
+          </div>
+
+          <div class="match-controls">
+            <div class="match-info">
+              <span class="section-eyebrow">Quick Match</span>
+              <h3>Матчи по сложности</h3>
+              <p class="club-subtitle">Выберите уровень соперника, оцените расклад сил и начните встречу</p>
+            </div>
+
+            <div class="match-actions">
+              <select id="opponent-select" class="filter-select" aria-label="Выбор соперника">
+                <option value="amateur">Amateur XI (OVR 84 • Награда: 300)</option>
+                <option value="pro">Pro Club (OVR 94 • Награда: 550)</option>
+                <option value="world_class">World Class (OVR 106 • Награда: 900)</option>
+                <option value="legends">Legends XI (OVR 118 • Награда: 1450)</option>
+              </select>
+              <button id="play-match-btn" class="btn-match" type="button" disabled>Сыграть матч</button>
+            </div>
+          </div>
+
+          <div id="match-scouting-card" class="match-scouting-card">
+            <div class="scouting-side">
+              <span class="scouting-badge">Мой клуб</span>
+              <strong id="scouting-my-name" class="scouting-title">Схема 4-3-3</strong>
+              <span id="scouting-my-ovr" class="scouting-sub">OVR 0 • Сыгр. 0/33</span>
+            </div>
+
+            <div class="scouting-vs">
+              <span class="vs-pill">VS</span>
+              <span id="scouting-win-chance" class="scouting-chance">Шанс победы: —</span>
+            </div>
+
+            <div class="scouting-side scouting-side-right">
+              <span class="scouting-badge scouting-badge-opp">Соперник</span>
+              <strong id="scouting-opp-name" class="scouting-title">Amateur XI</strong>
+              <span id="scouting-opp-meta" class="scouting-sub">OVR 84 • Приз: +300</span>
+            </div>
+          </div>
+
+          <div id="match-result" class="match-result hidden"></div>
+        </section>
+      </div>
     </section>
 
-    <!-- Раздел: Статистика клуба, результаты и лучшие карточки -->
     <section id="tab-stats" class="tab-panel">
       <div class="squad-header">
         <div>
@@ -533,7 +617,6 @@
     </section>
   </main>
 
-  <!-- Полноценное меню симуляции матча -->
   <div id="match-sim-modal" class="match-sim-modal hidden" role="dialog" aria-modal="true" aria-labelledby="match-sim-title">
     <div class="match-sim-backdrop" id="match-sim-backdrop"></div>
     <div class="match-sim-dialog">
@@ -589,7 +672,6 @@
     </div>
   </div>
 
-  <!-- Отдельное меню распаковки с переворотом карт -->
   <div id="pack-reveal-modal" class="reveal-modal hidden" role="dialog" aria-modal="true" aria-labelledby="reveal-modal-title">
     <div class="reveal-modal-backdrop" id="reveal-modal-backdrop"></div>
     <div class="reveal-modal-dialog">
@@ -622,12 +704,10 @@
     </div>
   </div>
 
-  <!-- Оверлей вспышки при Walkout -->
   <div id="walkout-flash" class="walkout-flash hidden" aria-hidden="true">
     <div class="walkout-banner">WALKOUT</div>
   </div>
 
-  <!-- Модальное окно выбора игрока для слота -->
   <div id="player-picker-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="picker-title">
     <div class="modal-backdrop" id="picker-backdrop"></div>
     <div class="modal-content">
@@ -649,7 +729,7 @@
     </div>
   </div>
 
-  <script src="players-db.js"></script>
-  <script src="app.js"></script>
+  <script src="js/players-db.js"></script>
+  <script src="js/app.js"></script>
 </body>
 </html>
