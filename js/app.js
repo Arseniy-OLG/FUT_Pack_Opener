@@ -1,4 +1,5 @@
 const STARTING_COINS = 1500;
+const STARTING_GEMS = 0;
 const TEST_COINS_BONUS = 1000;
 const MAX_SQUAD_OVR = 125;
 const MIN_PLAYER_RATING = 80;
@@ -65,6 +66,67 @@ const CRAFT_CONFIG = {
       { max: Infinity, weight: 0.45 }
     ]
   }
+};
+
+const HOME_MENU_ARTWORKS = {
+  club: `
+    <svg viewBox="0 0 160 104" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <polygon points="22,88 46,24 114,24 138,88" fill="rgba(163,230,53,0.08)" stroke="#a3e635" stroke-opacity="0.65" stroke-width="1.8"/>
+      <line x1="34" y1="56" x2="126" y2="56" stroke="#a3e635" stroke-opacity="0.45" stroke-width="1.4"/>
+      <ellipse cx="80" cy="56" rx="18" ry="8" stroke="#a3e635" stroke-opacity="0.45" stroke-width="1.4"/>
+      <g fill="#1b222c" stroke="#d9f99d" stroke-width="1.4">
+        <polygon points="80,14 90,20 90,32 80,38 70,32 70,20"/>
+        <polygon points="48,26 58,32 58,44 48,50 38,44 38,32"/>
+        <polygon points="112,26 122,32 122,44 112,50 102,44 102,32"/>
+        <polygon points="62,48 72,54 72,66 62,72 52,66 52,54"/>
+        <polygon points="98,48 108,54 108,66 98,72 88,66 88,54"/>
+        <polygon points="80,68 90,74 90,86 80,92 70,86 70,74"/>
+      </g>
+      <g fill="#bef264">
+        <circle cx="80" cy="41" r="3"/>
+        <circle cx="48" cy="53" r="3"/>
+        <circle cx="112" cy="53" r="3"/>
+        <circle cx="62" cy="75" r="3"/>
+        <circle cx="98" cy="75" r="3"/>
+        <circle cx="80" cy="95" r="3"/>
+      </g>
+    </svg>
+  `,
+  matches: `
+    <svg viewBox="0 0 160 104" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <rect x="14" y="34" width="112" height="58" rx="6" fill="rgba(74,222,128,0.12)" stroke="#a3e635" stroke-opacity="0.7" stroke-width="1.8"/>
+      <line x1="70" y1="34" x2="70" y2="92" stroke="#a3e635" stroke-opacity="0.55" stroke-width="1.4"/>
+      <circle cx="70" cy="63" r="14" stroke="#a3e635" stroke-opacity="0.55" stroke-width="1.4"/>
+      <path d="M36 52C52 44 66 48 82 62" stroke="#bef264" stroke-width="1.8" stroke-dasharray="4 3"/>
+      <path d="M112 24H142V40C142 49 135 55 127 56V66H136V72H118V66H127V56C119 55 112 49 112 40V24Z" fill="url(#cupGold)" stroke="#fef08a" stroke-width="1.6"/>
+      <defs>
+        <linearGradient id="cupGold" x1="112" y1="24" x2="142" y2="72" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stop-color="#fef08a"/>
+          <stop offset="55%" stop-color="#eab308"/>
+          <stop offset="100%" stop-color="#854d0e"/>
+        </linearGradient>
+      </defs>
+    </svg>
+  `,
+  stats: `
+    <svg viewBox="0 0 160 104" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <polyline points="14,76 42,50 68,64 102,28 134,42" stroke="#bef264" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+      <rect x="20" y="72" width="14" height="20" rx="2" fill="#f5c542" fill-opacity="0.75"/>
+      <rect x="42" y="62" width="14" height="30" rx="2" fill="#a3e635" fill-opacity="0.8"/>
+      <rect x="64" y="52" width="14" height="40" rx="2" fill="#f5c542" fill-opacity="0.85"/>
+      <rect x="86" y="42" width="14" height="50" rx="2" fill="#a3e635" fill-opacity="0.9"/>
+      <rect x="108" y="30" width="14" height="62" rx="2" fill="#bef264"/>
+      <rect x="128" y="54" width="16" height="38" rx="2" fill="#eab308"/>
+    </svg>
+  `,
+  packs: `
+    <svg viewBox="0 0 160 104" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <rect x="26" y="26" width="44" height="64" rx="5" transform="rotate(-12 26 26)" fill="#182028" stroke="#f5c542" stroke-width="2"/>
+      <rect x="92" y="24" width="44" height="64" rx="5" transform="rotate(12 92 24)" fill="#1c241d" stroke="#a3e635" stroke-width="2"/>
+      <rect x="58" y="16" width="48" height="72" rx="6" fill="#12171e" stroke="#bef264" stroke-width="2.4"/>
+      <polygon points="82,31 94,37 94,53 82,61 70,53 70,37" fill="#f5c542" fill-opacity="0.35" stroke="#fef08a" stroke-width="1.8"/>
+    </svg>
+  `
 };
 
 const PACK_ARTWORKS = {
@@ -642,6 +704,15 @@ function bindMatchSubNavigation() {
   });
 }
 
+function renderHomeMenuArtworks() {
+  document.querySelectorAll("[data-home-art]").forEach((el) => {
+    const key = el.dataset.homeArt;
+    if (HOME_MENU_ARTWORKS[key]) {
+      el.innerHTML = HOME_MENU_ARTWORKS[key];
+    }
+  });
+}
+
 function renderPackArtworks() {
   document.querySelectorAll("[data-pack-art]").forEach((el) => {
     const key = el.dataset.packArt;
@@ -664,6 +735,7 @@ function loadState() {
         : [];
       return {
         coins: typeof parsed.coins === "number" ? parsed.coins : STARTING_COINS,
+        gems: typeof parsed.gems === "number" ? parsed.gems : STARTING_GEMS,
         clubIds: Array.isArray(parsed.clubIds) ? parsed.clubIds : [],
         formation: formationKey,
         squad: normalizeSquad(parsed.squad, formationKey),
@@ -677,6 +749,7 @@ function loadState() {
   }
   return {
     coins: STARTING_COINS,
+    gems: STARTING_GEMS,
     clubIds: [],
     formation: DEFAULT_FORMATION_KEY,
     squad: createEmptySquad(DEFAULT_FORMATION_KEY),
@@ -1118,31 +1191,13 @@ function renderHomeTab() {
   const collectionPct = DB_LIST.length > 0 ? Math.round((ownedUnique.length / DB_LIST.length) * 100) : 0;
   const matchSummary = getMatchSummaryStats();
 
+  setElementText("home-hud-coins", state.coins);
+  setElementText("home-hud-gems", state.gems ?? 0);
   setElementText("home-kpi-coins", state.coins);
   setElementText("home-kpi-ovr", ovr);
   setElementText("home-kpi-chem", `${chem} / 33`);
   setElementText("home-kpi-collection", `${collectionPct}%`);
   setElementText("home-kpi-winrate", `${matchSummary.winRate}%`);
-
-  const starSlot = document.getElementById("home-star-card-slot");
-  const starCaption = document.getElementById("home-star-card-caption");
-  if (!starSlot || !starCaption) return;
-
-  starSlot.innerHTML = "";
-  const bestPlayer = [...ownedUnique].sort((a, b) => b.rating - a.rating)[0] || null;
-
-  if (bestPlayer) {
-    starSlot.appendChild(createPlayerCardElement(bestPlayer));
-    starCaption.textContent = `${bestPlayer.name} • ${bestPlayer.rating} OVR (${bestPlayer.position})`;
-  } else {
-    starSlot.innerHTML = `
-      <div class="home-star-placeholder">
-        <div class="home-star-placeholder-badge">FUT</div>
-        <div class="home-star-placeholder-text">Нет карточек</div>
-      </div>
-    `;
-    starCaption.textContent = "Откройте первый пак, чтобы получить лидера команды";
-  }
 }
 
 function triggerWalkoutFlash() {
@@ -1380,39 +1435,32 @@ function matchesPositionFilter(position, selectedGroup) {
   return (POSITION_GROUPS[selectedGroup] || []).includes(position);
 }
 
-function getFilteredClubPlayers() {
-  const clubSet = new Set(state.clubIds);
-  return DB_LIST
-    .filter((player) => clubSet.has(player.id))
-    .filter((player) => matchesPositionFilter(player.position, filters.position))
-    .filter((player) => filters.rarity === "all" || player.rarity === filters.rarity)
-    .sort((a, b) => b.rating - a.rating);
-}
-
-function getVisiblePageNumbers(currentPage, totalPages) {
-  if (totalPages <= 5) return Array.from({ length: totalPages }, (_, i) => i + 1);
+function buildClubPaginationRange(currentPage, totalPages) {
+  if (totalPages <= 7) {
+    return Array.from({ length: totalPages }, (_, i) => i + 1);
+  }
   const pages = [1];
-  const start = Math.max(2, currentPage - 1);
-  const end = Math.min(totalPages - 1, currentPage + 1);
-  if (start > 2) pages.push("...");
-  for (let p = start; p <= end; p++) pages.push(p);
-  if (end < totalPages - 1) pages.push("...");
+  const windowStart = Math.max(2, currentPage - 1);
+  const windowEnd = Math.min(totalPages - 1, currentPage + 1);
+
+  if (windowStart > 2) pages.push("...");
+  for (let p = windowStart; p <= windowEnd; p++) pages.push(p);
+  if (windowEnd < totalPages - 1) pages.push("...");
   pages.push(totalPages);
   return pages;
 }
 
 function renderClubPagination(totalItems, totalPages) {
-  const container = document.getElementById("club-cards-container");
-  if (!container || totalPages <= 1) return;
-
-  const nav = document.createElement("div");
+  const nav = document.createElement("nav");
   nav.className = "club-pagination";
+  nav.setAttribute("aria-label", "Навигация по страницам коллекции");
 
-  const info = document.createElement("span");
+  const startItem = (clubPage - 1) * CLUB_CARDS_PER_PAGE + 1;
+  const endItem = Math.min(totalItems, clubPage * CLUB_CARDS_PER_PAGE);
+
+  const info = document.createElement("div");
   info.className = "club-pagination-info";
-  const startIdx = (clubPage - 1) * CLUB_CARDS_PER_PAGE + 1;
-  const endIdx = Math.min(clubPage * CLUB_CARDS_PER_PAGE, totalItems);
-  info.textContent = `Показано ${startIdx}–${endIdx} из ${totalItems} • Стр. ${clubPage}/${totalPages}`;
+  info.textContent = `Показано ${startItem}–${endItem} из ${totalItems} • Стр. ${clubPage} из ${totalPages}`;
 
   const controls = document.createElement("div");
   controls.className = "club-pagination-controls";
@@ -1420,19 +1468,14 @@ function renderClubPagination(totalItems, totalPages) {
   const prevBtn = document.createElement("button");
   prevBtn.type = "button";
   prevBtn.className = "btn-ghost club-page-btn club-page-nav-btn";
-  prevBtn.textContent = "←";
+  prevBtn.textContent = "← Назад";
   prevBtn.disabled = clubPage <= 1;
-  prevBtn.addEventListener("click", () => {
-    if (clubPage > 1) {
-      clubPage -= 1;
-      renderClub(true);
-    }
-  });
+  prevBtn.addEventListener("click", () => goToClubPage(clubPage - 1));
 
   const pagesWrap = document.createElement("div");
   pagesWrap.className = "club-pagination-pages";
 
-  getVisiblePageNumbers(clubPage, totalPages).forEach((item) => {
+  buildClubPaginationRange(clubPage, totalPages).forEach((item) => {
     if (item === "...") {
       const dots = document.createElement("span");
       dots.className = "club-page-ellipsis";
@@ -1440,993 +1483,233 @@ function renderClubPagination(totalItems, totalPages) {
       pagesWrap.appendChild(dots);
       return;
     }
+
     const pageBtn = document.createElement("button");
     pageBtn.type = "button";
     pageBtn.className = `btn-ghost club-page-btn${item === clubPage ? " active" : ""}`;
     pageBtn.textContent = String(item);
-    pageBtn.addEventListener("click", () => {
-      if (clubPage !== item) {
-        clubPage = item;
-        renderClub(true);
-      }
-    });
+    pageBtn.setAttribute("aria-label", `Страница ${item}`);
+    if (item === clubPage) pageBtn.setAttribute("aria-current", "page");
+    pageBtn.addEventListener("click", () => goToClubPage(item));
     pagesWrap.appendChild(pageBtn);
   });
 
   const nextBtn = document.createElement("button");
   nextBtn.type = "button";
   nextBtn.className = "btn-ghost club-page-btn club-page-nav-btn";
-  nextBtn.textContent = "→";
+  nextBtn.textContent = "Вперёд →";
   nextBtn.disabled = clubPage >= totalPages;
-  nextBtn.addEventListener("click", () => {
-    if (clubPage < totalPages) {
-      clubPage += 1;
-      renderClub(true);
-    }
-  });
+  nextBtn.addEventListener("click", () => goToClubPage(clubPage + 1));
 
   controls.append(prevBtn, pagesWrap, nextBtn);
   nav.append(info, controls);
-  container.appendChild(nav);
+  return nav;
 }
 
-function renderClub(force = false) {
-  updateClubHubSummary();
+function goToClubPage(targetPage) {
+  clubPage = Math.max(1, targetPage);
+  renderClub(false);
+  document.getElementById("club-cards-view")?.scrollIntoView({ behavior: "smooth", block: "start" });
+}
 
-  if (!force && !clubDirty) return;
-  if (activeTab !== "club" || clubSubview !== "cards") {
-    clubDirty = true;
-    return;
-  }
+function renderClub(resetPage = false) {
+  if (resetPage) clubPage = 1;
+  clubDirty = false;
 
   const container = document.getElementById("club-cards-container");
-  const summaryEl = document.getElementById("club-summary");
-  if (!container || !summaryEl) return;
+  const summary = document.getElementById("club-summary");
+  if (!container || !summary) return;
 
-  clubDirty = false;
-  const clubSet = new Set(state.clubIds);
-  const ownedUniqueCount = DB_LIST.filter((p) => clubSet.has(p.id)).length;
-  summaryEl.textContent = `Собрано ${ownedUniqueCount} из ${DB_LIST.length} игроков`;
+  const counts = new Map();
+  state.clubIds.forEach((id) => counts.set(id, (counts.get(id) || 0) + 1));
+
+  const uniquePlayers = Array.from(counts.keys())
+    .map((id) => getPlayerById(id))
+    .filter(Boolean)
+    .sort((a, b) => b.rating - a.rating || a.name.localeCompare(b.name, "ru"));
+
+  const filtered = uniquePlayers.filter((p) => {
+    const posOk = matchesPositionFilter(p.position, filters.position);
+    const rarityOk = filters.rarity === "all" || p.rarity === filters.rarity;
+    return posOk && rarityOk;
+  });
+
+  summary.textContent = `Уникальных игроков: ${uniquePlayers.length} (всего карт в клубе: ${state.clubIds.length}) • Показано: ${filtered.length}`;
   container.innerHTML = "";
 
-  if (state.clubIds.length === 0) {
-    clubPage = 1;
-    container.innerHTML = `<div class="empty-state">Ваш клуб пока пуст. Перейдите в раздел «Паки», чтобы открыть первый пак.</div>`;
-    return;
-  }
-
-  const filtered = getFilteredClubPlayers();
   if (filtered.length === 0) {
-    clubPage = 1;
-    container.innerHTML = `<div class="empty-state">По выбранным фильтрам игроков не найдено. Попробуйте сбросить позицию или редкость.</div>`;
+    container.innerHTML = `<div class="empty-state">${
+      uniquePlayers.length === 0
+        ? "Клуб пока пуст. Перейдите в «Паки» и откройте свой первый набор!"
+        : "По выбранным фильтрам карточек не найдено."
+    }</div>`;
     return;
   }
 
   const totalPages = Math.max(1, Math.ceil(filtered.length / CLUB_CARDS_PER_PAGE));
-  clubPage = Math.max(1, Math.min(totalPages, clubPage));
+  if (clubPage > totalPages) clubPage = totalPages;
 
-  const startIndex = (clubPage - 1) * CLUB_CARDS_PER_PAGE;
-  const pagePlayers = filtered.slice(startIndex, startIndex + CLUB_CARDS_PER_PAGE);
-
+  const startIdx = (clubPage - 1) * CLUB_CARDS_PER_PAGE;
+  const pagePlayers = filtered.slice(startIdx, startIdx + CLUB_CARDS_PER_PAGE);
   const fragment = document.createDocumentFragment();
+
   pagePlayers.forEach((player) => {
     const wrapper = document.createElement("div");
     wrapper.className = "club-card-wrapper";
-
-    const card = createPlayerCardElement(player);
-    const sellPrice = getQuickSellPrice(player);
+    wrapper.appendChild(createPlayerCardElement(player, { isDuplicate: counts.get(player.id) > 1 }));
 
     const sellBtn = document.createElement("button");
-    sellBtn.type = "button";
     sellBtn.className = "quick-sell-btn";
-    sellBtn.textContent = `Продать (+${sellPrice})`;
+    sellBtn.type = "button";
+    sellBtn.textContent = `Продать за ${getQuickSellPrice(player)}`;
     sellBtn.addEventListener("click", () => quickSellPlayer(player.id));
 
-    wrapper.append(card, sellBtn);
+    wrapper.appendChild(sellBtn);
     fragment.appendChild(wrapper);
   });
 
   container.appendChild(fragment);
-  renderClubPagination(filtered.length, totalPages);
+  if (totalPages > 1) container.appendChild(renderClubPagination(filtered.length, totalPages));
 }
 
-function renderTopClubCards() {
-  const container = document.getElementById("top-club-cards");
-  if (!container) return;
-
-  container.innerHTML = "";
-  const clubSet = new Set(state.clubIds);
-  const topPlayers = DB_LIST
-    .filter((p) => clubSet.has(p.id))
-    .sort((a, b) => b.rating - a.rating)
-    .slice(0, TOP_CARDS_LIMIT);
-
-  if (topPlayers.length === 0) {
-    container.innerHTML = `<div class="empty-state">В клубе пока нет карточек. Откройте пак в разделе «Паки».</div>`;
-    return;
-  }
-
-  const fragment = document.createDocumentFragment();
-  topPlayers.forEach((player, idx) => {
-    fragment.appendChild(createPlayerCardElement(player, { delay: idx * 0.05 }));
-  });
-  container.appendChild(fragment);
-}
-
-function updateMatchScoutingCard(activeCount, ovr, chem) {
-  const teamPower = calculateTeamPower(ovr, chem);
-  const opponentKey = document.getElementById("opponent-select")?.value || "amateur";
-  const opponent = OPPONENTS[opponentKey] || OPPONENTS.amateur;
-
-  setElementText("scouting-my-name", `Схема ${state.formation}`);
-  setElementText("scouting-my-ovr", `OVR ${ovr} • Сыгр. ${chem}/33`);
-  setElementText("scouting-opp-name", opponent.name);
-  setElementText("scouting-opp-meta", `OVR ${opponent.ovr} • Приз: +${opponent.winReward}`);
-
-  const chanceEl = document.getElementById("scouting-win-chance");
-  if (chanceEl) {
-    chanceEl.textContent = activeCount < 11
-      ? `Нужно ${11 - activeCount} игроков`
-      : `Шанс победы: ~${estimateWinChancePct(teamPower, opponent.ovr)}%`;
-  }
-}
-
-function updateMatchControls(activeCount, ovr, chem) {
-  const playBtn = document.getElementById("play-match-btn");
-  const hintEl = document.getElementById("match-hint");
-  const isReady = activeCount === 11;
-  const effectivePower = calculateTeamPower(ovr, chem).toFixed(1);
-
-  setElementText("match-readiness-formation", state.formation);
-  setElementText("match-readiness-slots", `${activeCount} / 11`);
-  setElementText("match-readiness-ovr", String(ovr));
-  setElementText("match-readiness-chem", `${chem} / 33`);
-  setElementText("match-readiness-power", isReady ? effectivePower : "—");
-
-  if (playBtn) playBtn.disabled = !isReady;
-  if (hintEl) {
-    hintEl.textContent = isReady
-      ? `Состав готов (${state.formation})! OVR: ${ovr} • Сила команды с учётом сыгранности: ${effectivePower}`
-      : `Выставите 11 игроков в разделе «Мой клуб → Состав», чтобы начать матч (сейчас: ${activeCount} / 11)`;
-  }
-  updateMatchScoutingCard(activeCount, ovr, chem);
-}
-
-function renderCupSelectorUI() {
-  const gridEl = document.getElementById("cup-selector-grid");
-  const summaryEl = document.getElementById("cup-trophies-summary");
-  const stageEl = document.getElementById("cup-active-stage");
-  if (!gridEl || !stageEl) return;
-
-  const cup = getCupConfig(activeCupId);
-  CUP_ORDER.forEach((id) => stageEl.classList.remove(SPECIAL_CUPS[id].themeClass));
-  stageEl.classList.add(cup.themeClass);
-
-  const trophies = CUP_ORDER.reduce((sum, id) => sum + (getActiveCupState(id).winsCount || 0), 0);
-  if (summaryEl) summaryEl.textContent = `Трофеев выиграно: ${trophies}`;
-
-  gridEl.innerHTML = "";
-  CUP_ORDER.forEach((id) => {
-    const cfg = SPECIAL_CUPS[id];
-    const cs = getActiveCupState(id);
-    const btn = document.createElement("button");
-    btn.type = "button";
-    btn.className = `cup-tab-card ${cfg.themeClass}${id === activeCupId ? " active" : ""}`;
-    btn.innerHTML = `
-      <div class="cup-tab-top">
-        <span class="cup-tab-icon">${CUP_ICONS[id] || ""}</span>
-        ${cs.winsCount > 0 ? `<span class="cup-trophy-chip">🏆 ${cs.winsCount}</span>` : ""}
-      </div>
-      <div class="cup-tab-name">${escapeHtml(cfg.name)}</div>
-      <div class="cup-tab-sub">Бонус +${cfg.championBonus}</div>
-    `;
-    btn.addEventListener("click", () => {
-      openTournamentBrief(id);
-    });
-    gridEl.appendChild(btn);
-  });
-}
-
-function renderTournamentUI(activeCount) {
-  renderCupSelectorUI();
-  const cup = getCupConfig(activeCupId);
-  const t = getActiveCupState(activeCupId);
-  const validation = evaluateCupConstraints(activeCupId);
-
-  setElementText("tournament-title", `${cup.name} • Мини-турнир`);
-  setElementText("cup-active-badge", cup.badge);
-  setElementText("cup-active-wins", `Побед: ${t.winsCount || 0}`);
-  setElementText("cup-effect-note", cup.effectNote);
-
-  const bar = document.getElementById("cup-constraints-bar");
-  if (bar) {
-    bar.innerHTML = "";
-    validation.checks.forEach((ch) => {
-      const chip = document.createElement("span");
-      chip.className = `cup-constraint-chip ${ch.ok ? "ok" : "fail"}`;
-      chip.textContent = `${ch.ok ? "✓" : "!"} ${ch.label}`;
-      bar.appendChild(chip);
-    });
-  }
-
-  const roundsEl = document.getElementById("tournament-rounds");
-  const playBtn = document.getElementById("play-tournament-match-btn");
-  const bannerEl = document.getElementById("tournament-banner");
-  const subtitleEl = document.getElementById("tournament-subtitle");
-  const fillEl = document.getElementById("tournament-progress-fill");
-  if (!roundsEl || !playBtn || !bannerEl || !subtitleEl) return;
-
-  roundsEl.innerHTML = "";
-  const wonCount = t.results.filter((r) => r.outcome === "win").length;
-  if (fillEl) fillEl.style.width = `${Math.round((wonCount / cup.rounds.length) * 100)}%`;
-
-  cup.rounds.forEach((roundCfg, idx) => {
-    const res = t.results[idx];
-    const card = document.createElement("div");
-    card.className = "round-card";
-    let badgeText = "Ожидает";
-    if (res) {
-      card.classList.add(res.outcome === "win" ? "won" : "lost");
-      badgeText = res.outcome === "win" ? "Пройден" : "Вылет";
-    } else if (t.status === "active" && idx === t.currentRoundIndex) {
-      card.classList.add("current");
-      badgeText = "Текущий";
-    }
-    const statusText = res
-      ? res.outcome === "win"
-        ? `Победа (${res.myGoals}:${res.oppGoals}) • +${res.reward} монет`
-        : res.outcome === "draw"
-          ? `Ничья (${res.myGoals}:${res.oppGoals}) — вылет`
-          : `Поражение (${res.myGoals}:${res.oppGoals}) — вылет`
-      : t.status === "active" && idx === t.currentRoundIndex
-        ? `Награда за раунд: +${roundCfg.matchReward}`
-        : `Приз: +${roundCfg.matchReward}`;
-    card.innerHTML = `
-      <div class="round-header">
-        <span>Раунд ${roundCfg.round} • ${roundCfg.stage}</span>
-        <span class="round-badge-pill">${escapeHtml(badgeText)}</span>
-      </div>
-      <div class="round-opp">${escapeHtml(roundCfg.opponentName)} (OVR ${roundCfg.ovr})</div>
-      <div class="round-meta">${escapeHtml(statusText)}</div>
-    `;
-    roundsEl.appendChild(card);
-  });
-
-  if (t.status === "active") {
-    const cr = cup.rounds[t.currentRoundIndex];
-    subtitleEl.textContent = `Раунд ${cr.round} из ${cup.rounds.length} (${cr.stage}) • Бонус: +${cup.championBonus} монет`;
-    playBtn.textContent = `Сыграть раунд ${cr.round}`;
-    playBtn.disabled = !validation.isValid;
-    bannerEl.classList.add("hidden");
-  } else if (t.status === "champion") {
-    subtitleEl.textContent = "Все 3 раунда пройдены! Вы завоевали чемпионский бонус.";
-    playBtn.textContent = "Турнир выигран";
-    playBtn.disabled = true;
-    bannerEl.className = "tournament-banner champion";
-    bannerEl.classList.remove("hidden");
-    bannerEl.innerHTML = `<span>🏆 Чемпион кубка «${escapeHtml(cup.name)}»!</span><span>Бонусный приз: +${cup.championBonus} монет</span>`;
-  } else {
-    subtitleEl.textContent = "Турнир завершён досрочно. Нажмите «Новый турнир», чтобы начать заново.";
-    playBtn.textContent = "Раунд недоступен";
-    playBtn.disabled = true;
-    bannerEl.className = "tournament-banner eliminated";
-    bannerEl.classList.remove("hidden");
-    bannerEl.innerHTML = `<span>Выбывание в раунде ${t.results.length} из ${cup.rounds.length}.</span><span>Нажмите «Новый турнир»</span>`;
-  }
-}
-
-function renderMatchStatsAndHistory() {
-  const summary = getMatchSummaryStats();
-  state.matchStats = {
-    wins: summary.wins,
-    draws: summary.draws,
-    losses: summary.losses,
-    goalsFor: summary.goalsFor,
-    goalsAgainst: summary.goalsAgainst
-  };
-
-  setElementText("stat-wins", summary.wins);
-  setElementText("stat-draws", summary.draws);
-  setElementText("stat-losses", summary.losses);
-  setElementText("stat-goals-for", summary.goalsFor);
-  setElementText("stat-goals-against", summary.goalsAgainst);
-  setElementText("stat-win-rate", `${summary.winRate}%`);
-
-  const historyListEl = document.getElementById("match-history-list");
-  const historyCountEl = document.getElementById("history-count");
-  if (!historyListEl || !historyCountEl) return;
-
-  const history = state.matchHistory || [];
-  historyCountEl.textContent = `${history.length} ${history.length === 1 ? "матч" : history.length >= 2 && history.length <= 4 ? "матча" : "матчей"}`;
-  historyListEl.innerHTML = "";
-
-  if (history.length === 0) {
-    historyListEl.innerHTML = `<div class="history-empty">Матчи ещё не сыграны. Перейдите в раздел «Матчи», чтобы сыграть встречу или мини-турнир.</div>`;
-    return;
-  }
-
-  history.forEach((item) => {
-    const row = document.createElement("div");
-    row.className = "history-item";
-    const scorersText = item.scorers && item.scorers.length > 0 ? `Голы: ${item.scorers.join(", ")}` : "Без голов";
-    const modePrefix = item.modeLabel ? `[${item.modeLabel}] ` : "";
-    row.innerHTML = `
-      <div class="history-left">
-        <span class="match-outcome-badge ${item.outcomeClass}">${item.outcomeLabel}</span>
-        <span class="history-score">${modePrefix}Мой клуб ${item.myGoals} : ${item.oppGoals} ${item.opponentName}</span>
-        <span class="history-scorers">• ${scorersText}</span>
-      </div>
-      <div class="history-right">
-        <span>${item.time || ""}</span>
-        <span class="history-reward">+${item.reward} монет</span>
-      </div>
-    `;
-    historyListEl.appendChild(row);
-  });
-}
-
-function renderMatchesTab() {
-  const activeEntries = getActiveSquadPlayers();
-  const ovr = calculateSquadOVR(activeEntries);
-  const chem = calculateTotalChemistry(activeEntries);
-  updateMatchControls(activeEntries.length, ovr, chem);
-  renderTournamentUI(activeEntries.length);
-  setMatchSubView(matchNavState.view);
-}
-
-function renderStatsTab() {
-  renderMatchStatsAndHistory();
-  renderTopClubCards();
-}
-
-function changeFormation(nextFormationKey) {
-  const cfg = getFormationConfig(nextFormationKey);
-  const previousSquad = { ...state.squad };
-
-  state.formation = cfg.key;
-  state.squad = normalizeSquad(previousSquad, cfg.key);
-  saveState();
-
-  const selectEl = document.getElementById("formation-select");
-  if (selectEl) selectEl.value = cfg.key;
-
-  renderSquad();
-  renderMatchesTab();
-  renderHomeTab();
+function getChemColor(chem) {
+  if (chem === 3) return "#3fb950";
+  if (chem === 2) return "#f5c542";
+  if (chem === 1) return "#d29922";
+  return "#8b949e";
 }
 
 function renderSquad() {
+  const slotsContainer = document.getElementById("pitch-slots");
+  if (!slotsContainer) return;
+
   const formationCfg = getFormationConfig(state.formation);
   const slots = formationCfg.slots;
-  const selectEl = document.getElementById("formation-select");
-  if (selectEl) selectEl.value = formationCfg.key;
-
+  const formationSelect = document.getElementById("formation-select");
+  if (formationSelect && formationSelect.value !== formationCfg.key) formationSelect.value = formationCfg.key;
   setElementText("squad-formation-title", formationCfg.title);
-  const pitchEl = document.getElementById("pitch");
-  if (pitchEl) pitchEl.setAttribute("aria-label", `Футбольное поле ${formationCfg.key}`);
 
-  const slotsContainer = document.getElementById("pitch-slots");
   const activeEntries = getActiveSquadPlayers();
   const teammates = activeEntries.map((entry) => entry.player);
-
-  let totalChem = 0;
-  const rowKeys = ["fwd", "mid", "def_mid", "def", "gk"];
-  const rowMap = new Map(rowKeys.map((key) => [key, []]));
-
-  slots.forEach((slot) => {
-    const player = getPlayerById(state.squad[slot.id]);
-    const slotEl = document.createElement("button");
-    slotEl.type = "button";
-    slotEl.className = "slot-card";
-
-    if (player) {
-      const chem = calculatePlayerChemistry(player, slot.label, teammates);
-      totalChem += chem;
-      slotEl.classList.add("filled", `rarity-${player.rarity}`);
-
-      const overlayEl = document.createElement("div");
-      overlayEl.className = "slot-card-overlay";
-      overlayEl.innerHTML = `
-        <span class="slot-pos-tag">${slot.label}</span>
-        <span class="slot-chem-pill">Сыгр: ${chem}/3</span>
-      `;
-      slotEl.append(createPlayerCardElement(player), overlayEl);
-    } else {
-      slotEl.innerHTML = `
-        <span class="slot-pos-tag">${slot.label}</span>
-        <span class="slot-empty-label">+ Выбрать</span>
-      `;
-    }
-
-    slotEl.addEventListener("click", () => openSlotPicker(slot.id));
-    (rowMap.get(slot.row) || rowMap.get("mid")).push(slotEl);
-  });
-
-  if (slotsContainer) {
-    slotsContainer.innerHTML = "";
-    rowKeys.forEach((rowKey) => {
-      const items = rowMap.get(rowKey) || [];
-      if (items.length === 0) return;
-      const rowEl = document.createElement("div");
-      rowEl.className = `pitch-row pitch-row-${rowKey} pitch-row-count-${items.length}`;
-      items.forEach((el) => rowEl.appendChild(el));
-      slotsContainer.appendChild(rowEl);
-    });
-  }
-
   const ovr = calculateSquadOVR(activeEntries);
+  const chem = calculateTotalChemistry(activeEntries);
+
   setElementText("squad-rating", ovr);
-  setElementText("squad-chem", `${totalChem} / 33`);
+  setElementText("squad-chem", `${chem} / 33`);
   setElementText("squad-count", `${activeEntries.length} / 11`);
-  updateClubHubSummary();
-  renderHomeTab();
-}
 
-function pickGoalScorers(activeEntries, goalsCount) {
-  if (goalsCount <= 0 || activeEntries.length === 0) return [];
-  const rowWeights = { fwd: 4.5, mid: 2.5, def_mid: 1.6, def: 0.8, gk: 0.05 };
-  const weightedPool = activeEntries.map(({ slot, player }) => ({
-    name: player.name,
-    weight: (rowWeights[slot.row] || 1) * (((player.stats && player.stats.SHO) || 75) / 60)
-  }));
-  const totalWeight = weightedPool.reduce((sum, item) => sum + item.weight, 0);
-  const scorersCount = {};
+  slotsContainer.innerHTML = "";
+  const rowOrder = ["fwd", "mid", "def_mid", "def", "gk"];
+  const grouped = new Map();
+  rowOrder.forEach((r) => grouped.set(r, []));
+  slots.forEach((slot) => grouped.get(slot.row).push(slot));
 
-  for (let i = 0; i < goalsCount; i++) {
-    let rand = Math.random() * totalWeight;
-    let chosen = weightedPool[0].name;
-    for (const item of weightedPool) {
-      if (rand < item.weight) { chosen = item.name; break; }
-      rand -= item.weight;
-    }
-    scorersCount[chosen] = (scorersCount[chosen] || 0) + 1;
-  }
-  return Object.entries(scorersCount).map(([name, count]) => count > 1 ? `${name} ×${count}` : name);
-}
+  rowOrder.forEach((rowKey) => {
+    const rowSlots = grouped.get(rowKey);
+    if (!rowSlots || rowSlots.length === 0) return;
 
-function pickWeightedPlayer(activeEntries, rowWeights, statKey, excludeName = "") {
-  const pool = activeEntries
-    .filter(({ player }) => player.name !== excludeName)
-    .map(({ slot, player }) => ({
-      name: player.name,
-      weight: Math.max(0.1, (rowWeights[slot.row] || 1) * (((player.stats && player.stats[statKey]) || 75) / 75))
-    }));
-  const source = pool.length > 0 ? pool : activeEntries.map(({ player }) => ({ name: player.name, weight: 1 }));
-  const total = source.reduce((acc, item) => acc + item.weight, 0);
-  let r = Math.random() * total;
-  for (const item of source) {
-    if (r < item.weight) return item.name;
-    r -= item.weight;
-  }
-  return source[0].name;
-}
+    const rowEl = document.createElement("div");
+    rowEl.className = `pitch-row pitch-row-${rowKey} pitch-row-count-${rowSlots.length}`;
 
-function buildMatchEventsTimeline(activeEntries, opponentName, myGoals, oppGoals) {
-  const events = [];
-  const usedMinutes = new Set();
+    rowSlots.forEach((slot) => {
+      const player = getPlayerById(state.squad[slot.id]);
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = `slot-card${player ? " filled" : ""}`;
+      btn.addEventListener("click", () => openPlayerPicker(slot.id));
 
-  const takeMinute = (minBound, maxBound) => {
-    for (let attempt = 0; attempt < 25; attempt++) {
-      const m = Math.floor(minBound + Math.random() * (maxBound - minBound + 1));
-      if (!usedMinutes.has(m)) { usedMinutes.add(m); return m; }
-    }
-    const fallback = Math.min(90, Math.max(1, minBound));
-    usedMinutes.add(fallback);
-    return fallback;
-  };
+      if (player) {
+        const playerChem = calculatePlayerChemistry(player, slot.label, teammates);
+        const chemColor = getChemColor(playerChem);
+        btn.appendChild(createPlayerCardElement(player));
 
-  const myGk = activeEntries.find((e) => e.slot.row === "gk")?.player.name || "Голкипер";
-  const myDef = pickWeightedPlayer(activeEntries, { def: 4, def_mid: 3, mid: 2, fwd: 0.4, gk: 0.1 }, "DEF");
-
-  events.push({ minute: 1, type: "info", tag: "Старт", deltaMy: 0, deltaOpp: 0, text: `Стартовый свисток! Мой клуб начинает встречу против ${opponentName}.` });
-
-  for (let i = 0; i < myGoals; i++) {
-    const minute = takeMinute(3, 89);
-    const scorer = pickWeightedPlayer(activeEntries, { fwd: 4.6, mid: 2.6, def_mid: 1.5, def: 0.7, gk: 0.05 }, "SHO");
-    const assister = pickWeightedPlayer(activeEntries, { mid: 3.5, def_mid: 2.4, fwd: 2.5, def: 1.5, gk: 0.05 }, "PAS", scorer);
-    const finishes = [
-      `Точный удар в дальний угол от ${scorer} (пас: ${assister})!`,
-      `${scorer} хладнокровно реализует выход после передачи ${assister}!`,
-      `Мощный выстрел ${scorer} из штрафной после розыгрыша с ${assister}!`
-    ];
-    events.push({ minute, type: "goal_my", tag: "ГОЛ • МЫ", deltaMy: 1, deltaOpp: 0, text: finishes[i % finishes.length] });
-  }
-
-  for (let i = 0; i < oppGoals; i++) {
-    const minute = takeMinute(4, 89);
-    const oppPhrases = [
-      `${opponentName} проводит быструю атаку и прошивает оборону.`,
-      `Рикошет в штрафной площади — ${opponentName} отправляет мяч в сетку.`,
-      `Дальний удар игрока ${opponentName} достигает цели.`
-    ];
-    events.push({ minute, type: "goal_opp", tag: "ГОЛ • СОП.", deltaMy: 0, deltaOpp: 1, text: oppPhrases[i % oppPhrases.length] });
-  }
-
-  for (let i = 0; i < 5; i++) {
-    const minute = takeMinute(6, 87);
-    const roll = Math.random();
-    if (roll < 0.36) {
-      const attacker = pickWeightedPlayer(activeEntries, { fwd: 4, mid: 3, def_mid: 1.8, def: 1, gk: 0.1 }, "SHO");
-      events.push({ minute, type: "chance", tag: "Момент", deltaMy: 0, deltaOpp: 0, text: `${attacker} опасно пробивает по воротам — мяч проходит рядом со штангой.` });
-    } else if (roll < 0.7) {
-      events.push({ minute, type: "save", tag: "Сейв", deltaMy: 0, deltaOpp: 0, text: `${myGk} спасает команду после плотного удара ${opponentName}!` });
-    } else {
-      const cardPlayer = Math.random() < 0.55 ? myDef : `${opponentName} (игрок)`;
-      events.push({ minute, type: "card", tag: "Карточка", deltaMy: 0, deltaOpp: 0, text: `Жёлтая карточка: ${cardPlayer} прерывает опасный проход в центре поля.` });
-    }
-  }
-
-  events.sort((a, b) => a.minute - b.minute);
-  events.push({ minute: 90, type: "whistle", tag: "Финал", deltaMy: 0, deltaOpp: 0, text: `Финальный свисток! Итоговый счёт: Мой клуб ${myGoals} : ${oppGoals} ${opponentName}.` });
-  return events;
-}
-
-function formatCurrentTime() {
-  return new Date().toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit" });
-}
-
-function computeScoreline(activeEntries, opponentOvr, simModifiers = null) {
-  const ovr = calculateSquadOVR(activeEntries);
-  const chem = calculateTotalChemistry(activeEntries);
-  const chemWeight = simModifiers?.chemistryWeight ?? 1.0;
-  const pressing = simModifiers?.pressingBonus ?? 0;
-  const clutch = simModifiers?.lateClutchBonus ?? 0;
-
-  const teamPower = calculateTeamPower(ovr, Math.min(33, chem * chemWeight)) + pressing;
-  const diff = teamPower - opponentOvr;
-
-  let myGoals = Math.min(6, Math.max(0, Math.round(Math.max(0.35, 1.65 + diff * 0.11) + (Math.random() - 0.45) * 2.3)));
-  const oppGoals = Math.min(6, Math.max(0, Math.round(Math.max(0.35, 1.65 - diff * 0.11) + (Math.random() - 0.45) * 2.3)));
-
-  if (clutch > 0 && myGoals <= oppGoals && Math.random() < clutch * 1.8) {
-    myGoals = Math.min(6, oppGoals + 1);
-  }
-  return { myGoals, oppGoals };
-}
-
-function recordMatchResult({ opponentName, myGoals, oppGoals, baseReward, bonusReward = 0, modeLabel = "" }) {
-  const safeMyGoals = Math.max(0, Number(myGoals) || 0);
-  const safeOppGoals = Math.max(0, Number(oppGoals) || 0);
-
-  let outcomeClass = "outcome-draw";
-  let outcomeLabel = "Ничья";
-  let outcomeKey = "draw";
-  let reward = Math.round(baseReward * 0.5);
-
-  if (safeMyGoals > safeOppGoals) {
-    outcomeClass = "outcome-win";
-    outcomeLabel = "Победа";
-    outcomeKey = "win";
-    reward = baseReward;
-    state.matchStats.wins += 1;
-  } else if (safeMyGoals < safeOppGoals) {
-    outcomeClass = "outcome-loss";
-    outcomeLabel = "Поражение";
-    outcomeKey = "loss";
-    reward = Math.round(baseReward * 0.25);
-    state.matchStats.losses += 1;
-  } else {
-    state.matchStats.draws += 1;
-  }
-
-  state.matchStats.goalsFor += safeMyGoals;
-  state.matchStats.goalsAgainst += safeOppGoals;
-
-  const totalReward = reward + bonusReward;
-  const scorers = pickGoalScorers(getActiveSquadPlayers(), safeMyGoals);
-
-  state.matchHistory.unshift({
-    id: `${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
-    opponentName,
-    myGoals: safeMyGoals,
-    oppGoals: safeOppGoals,
-    outcomeClass,
-    outcomeLabel,
-    reward: totalReward,
-    scorers,
-    modeLabel,
-    time: formatCurrentTime()
-  });
-  state.matchHistory = state.matchHistory.slice(0, MAX_MATCH_HISTORY);
-
-  state.coins += totalReward;
-  saveState();
-  updateHeaderUI();
-  renderStatsTab();
-
-  lastCompletedMatchView = { opponentName, myGoals: safeMyGoals, oppGoals: safeOppGoals, outcomeClass, outcomeLabel, reward: totalReward, bonusReward, scorers, modeLabel };
-
-  const resultEl = document.getElementById("match-result");
-  if (resultEl) {
-    resultEl.classList.remove("hidden");
-    resultEl.innerHTML = `
-      <div>
-        <div class="match-scoreboard">
-          <span class="match-outcome-badge ${outcomeClass}">${outcomeLabel}</span>
-          <span class="match-score-text">${modeLabel ? `${escapeHtml(modeLabel)} • ` : ""}Мой клуб ${safeMyGoals} : ${safeOppGoals} ${escapeHtml(opponentName)}</span>
-        </div>
-        <div class="match-scorers">
-          ${scorers.length > 0 ? `Голы: ${escapeHtml(scorers.join(", "))}` : "Голы: без забитых мячей"}
-        </div>
-      </div>
-      <div class="match-actions">
-        <div class="match-reward-box">+${totalReward} монет${bonusReward > 0 ? ` (включая бонус +${bonusReward})` : ""}</div>
-        <button id="reopen-match-sim-btn" class="btn-ghost" type="button">Меню матча</button>
-      </div>
-    `;
-    const reopenBtn = document.getElementById("reopen-match-sim-btn");
-    if (reopenBtn) reopenBtn.addEventListener("click", () => { if (lastCompletedMatchView) openCompletedMatchReview(lastCompletedMatchView); });
-  }
-  return { outcomeKey, totalReward };
-}
-
-function clearMatchSimTimer() {
-  if (matchSimTimer) {
-    clearTimeout(matchSimTimer);
-    matchSimTimer = null;
-  }
-}
-
-function appendEventRowToFeed(ev) {
-  const feedEl = document.getElementById("match-sim-feed");
-  if (!feedEl) return;
-
-  const row = document.createElement("div");
-  let extraClass = "";
-  if (ev.type === "goal_my") extraClass = "event-goal-my";
-  else if (ev.type === "goal_opp") extraClass = "event-goal-opp";
-  else if (ev.type === "card") extraClass = "event-card";
-
-  row.className = `match-event-row ${extraClass}`;
-  row.innerHTML = `
-    <span class="match-event-minute">${ev.minute}'</span>
-    <span class="match-event-tag">${escapeHtml(ev.tag)}</span>
-    <div class="match-event-body">${escapeHtml(ev.text)}</div>
-  `;
-  feedEl.prepend(row);
-}
-
-function updateMatchSimScoreboard(minute, liveMy, liveOpp) {
-  setElementText("match-sim-score", `${liveMy} : ${liveOpp}`);
-  setElementText("match-sim-clock", `${minute}'`);
-  const pct = Math.min(100, Math.max(0, Math.round((minute / 90) * 100)));
-  const barEl = document.getElementById("match-sim-progress-bar");
-  if (barEl) barEl.style.width = `${pct}%`;
-}
-
-function finalizeMatchSimulation() {
-  clearMatchSimTimer();
-  if (!activeMatchSim || activeMatchSim.settled) return;
-
-  const sim = activeMatchSim;
-  sim.settled = true;
-
-  while (sim.nextIndex < sim.events.length) {
-    const ev = sim.events[sim.nextIndex];
-    sim.liveMy += ev.deltaMy || 0;
-    sim.liveOpp += ev.deltaOpp || 0;
-    appendEventRowToFeed(ev);
-    sim.nextIndex += 1;
-  }
-
-  updateMatchSimScoreboard(90, sim.myGoals, sim.oppGoals);
-  setElementText("match-sim-events-count", `${sim.events.length} событий`);
-
-  const { outcomeKey, totalReward } = recordMatchResult({
-    opponentName: sim.opponentName,
-    myGoals: sim.myGoals,
-    oppGoals: sim.oppGoals,
-    baseReward: sim.baseReward,
-    bonusReward: sim.bonusReward,
-    modeLabel: sim.modeLabel
-  });
-
-  if (typeof sim.onComplete === "function") {
-    sim.onComplete(outcomeKey, totalReward, sim.myGoals, sim.oppGoals);
-  }
-
-  const outcomeLabel = outcomeKey === "win" ? "Победа" : outcomeKey === "loss" ? "Поражение" : "Ничья";
-  const summaryEl = document.getElementById("match-sim-summary");
-  if (summaryEl) {
-    summaryEl.classList.remove("hidden");
-    summaryEl.innerHTML = `
-      <span>Итог: <strong>${escapeHtml(outcomeLabel)}</strong> (${sim.myGoals} : ${sim.oppGoals})</span>
-      <span class="match-reward-box">Награда: +${totalReward} монет</span>
-    `;
-  }
-
-  const skipBtn = document.getElementById("match-skip-btn");
-  const doneBtn = document.getElementById("match-sim-done-btn");
-  if (skipBtn) skipBtn.classList.add("hidden");
-  if (doneBtn) doneBtn.classList.remove("hidden");
-  activeMatchSim = null;
-}
-
-function stepMatchSimulation() {
-  clearMatchSimTimer();
-  if (!activeMatchSim || activeMatchSim.settled) return;
-
-  const sim = activeMatchSim;
-  if (sim.nextIndex >= sim.events.length) {
-    finalizeMatchSimulation();
-    return;
-  }
-
-  const ev = sim.events[sim.nextIndex];
-  sim.liveMy += ev.deltaMy || 0;
-  sim.liveOpp += ev.deltaOpp || 0;
-  updateMatchSimScoreboard(ev.minute, sim.liveMy, sim.liveOpp);
-  appendEventRowToFeed(ev);
-  sim.nextIndex += 1;
-  setElementText("match-sim-events-count", `${sim.nextIndex} / ${sim.events.length} событий`);
-
-  if (sim.nextIndex >= sim.events.length) {
-    finalizeMatchSimulation();
-    return;
-  }
-
-  matchSimTimer = setTimeout(stepMatchSimulation, sim.speed === 2 ? 320 : 680);
-}
-
-function startMatchSimulationModal({ title, badge, opponentName, opponentOvr, baseReward, bonusReward = 0, modeLabel = "", simModifiers = null, onComplete = null }) {
-  const activeEntries = getActiveSquadPlayers();
-  if (activeEntries.length < 11) return;
-
-  clearMatchSimTimer();
-  const ovr = calculateSquadOVR(activeEntries);
-  const chem = calculateTotalChemistry(activeEntries);
-  const myPower = calculateTeamPower(ovr, chem).toFixed(1);
-  const { myGoals, oppGoals } = computeScoreline(activeEntries, opponentOvr, simModifiers);
-  const events = buildMatchEventsTimeline(activeEntries, opponentName, myGoals, oppGoals);
-
-  activeMatchSim = { title, badge, opponentName, opponentOvr, myGoals, oppGoals, baseReward, bonusReward, modeLabel, events, nextIndex: 0, liveMy: 0, liveOpp: 0, speed: 1, settled: false, onComplete };
-
-  setElementText("match-sim-mode-badge", badge || "МАТЧ");
-  setElementText("match-sim-title", title);
-  setElementText("match-sim-my-power", `Сила: ${myPower} (OVR ${ovr})`);
-  setElementText("match-sim-opp-name", opponentName);
-  setElementText("match-sim-opp-power", `OVR ${opponentOvr}`);
-
-  const feedEl = document.getElementById("match-sim-feed");
-  if (feedEl) feedEl.innerHTML = "";
-  setElementText("match-sim-events-count", `0 / ${events.length} событий`);
-
-  const summaryEl = document.getElementById("match-sim-summary");
-  const skipBtn = document.getElementById("match-skip-btn");
-  const doneBtn = document.getElementById("match-sim-done-btn");
-  const speed1Btn = document.getElementById("match-speed-1x-btn");
-  const speed2Btn = document.getElementById("match-speed-2x-btn");
-
-  if (summaryEl) summaryEl.classList.add("hidden");
-  if (skipBtn) skipBtn.classList.remove("hidden");
-  if (doneBtn) doneBtn.classList.add("hidden");
-  if (speed1Btn) speed1Btn.className = "btn-small active-speed";
-  if (speed2Btn) speed2Btn.className = "btn-ghost";
-
-  updateMatchSimScoreboard(0, 0, 0);
-  const modalEl = document.getElementById("match-sim-modal");
-  if (modalEl) modalEl.classList.remove("hidden");
-
-  matchSimTimer = setTimeout(stepMatchSimulation, 420);
-}
-
-function openCompletedMatchReview(viewData) {
-  clearMatchSimTimer();
-  activeMatchSim = null;
-
-  setElementText("match-sim-mode-badge", "ОБЗОР МАТЧА");
-  setElementText("match-sim-title", `Мой клуб vs ${viewData.opponentName}`);
-  setElementText("match-sim-opp-name", viewData.opponentName);
-  updateMatchSimScoreboard(90, viewData.myGoals, viewData.oppGoals);
-
-  const summaryEl = document.getElementById("match-sim-summary");
-  if (summaryEl) {
-    summaryEl.classList.remove("hidden");
-    summaryEl.innerHTML = `
-      <span>Итог: <strong>${escapeHtml(viewData.outcomeLabel)}</strong> (${viewData.myGoals} : ${viewData.oppGoals})</span>
-      <span class="match-reward-box">Награда: +${viewData.reward} монет</span>
-    `;
-  }
-
-  const skipBtn = document.getElementById("match-skip-btn");
-  const doneBtn = document.getElementById("match-sim-done-btn");
-  if (skipBtn) skipBtn.classList.add("hidden");
-  if (doneBtn) doneBtn.classList.remove("hidden");
-
-  const modalEl = document.getElementById("match-sim-modal");
-  if (modalEl) modalEl.classList.remove("hidden");
-}
-
-function closeMatchSimModal() {
-  if (activeMatchSim && !activeMatchSim.settled) finalizeMatchSimulation();
-  clearMatchSimTimer();
-  const modalEl = document.getElementById("match-sim-modal");
-  if (modalEl) modalEl.classList.add("hidden");
-}
-
-function simulateMatch() {
-  if (getActiveSquadPlayers().length < 11) return;
-  const opponentKey = document.getElementById("opponent-select")?.value || "amateur";
-  const opponent = OPPONENTS[opponentKey] || OPPONENTS.amateur;
-
-  startMatchSimulationModal({
-    title: `Матч против ${opponent.name}`,
-    badge: "МАТЧ ПО СЛОЖНОСТИ",
-    opponentName: opponent.name,
-    opponentOvr: opponent.ovr,
-    baseReward: opponent.winReward,
-    bonusReward: 0,
-    modeLabel: "Матч",
-    onComplete: () => {
-      renderMatchesTab();
-      renderHomeTab();
-    }
-  });
-}
-
-function playTournamentRound() {
-  if (getActiveSquadPlayers().length < 11 || !evaluateCupConstraints(activeCupId).isValid) return;
-  const cup = getCupConfig(activeCupId);
-  const t = getActiveCupState(activeCupId);
-  if (!t || t.status !== "active") return;
-  const roundCfg = cup.rounds[t.currentRoundIndex];
-  if (!roundCfg) return;
-  const isFinal = t.currentRoundIndex === cup.rounds.length - 1;
-
-  startMatchSimulationModal({
-    title: `${cup.name} • ${roundCfg.stage} vs ${roundCfg.opponentName}`,
-    badge: `${cup.badge} • Р${roundCfg.round}/${cup.rounds.length}`,
-    opponentName: roundCfg.opponentName,
-    opponentOvr: roundCfg.ovr,
-    baseReward: roundCfg.matchReward,
-    modeLabel: `${cup.name} Р${roundCfg.round}`,
-    simModifiers: cup.simModifiers,
-    onComplete: (outcomeKey, totalReward, myGoals, oppGoals) => {
-      let roundTotal = totalReward;
-      if (outcomeKey === "win") {
-        if (isFinal) {
-          state.coins += cup.championBonus;
-          roundTotal += cup.championBonus;
-          t.status = "champion";
-          t.winsCount = (t.winsCount || 0) + 1;
-        }
-        t.results.push({ round: roundCfg.round, outcome: "win", myGoals, oppGoals, reward: roundTotal });
-        t.currentRoundIndex += 1;
+        const overlay = document.createElement("div");
+        overlay.className = "slot-card-overlay";
+        overlay.innerHTML = `
+          <span class="slot-pos-tag">${escapeHtml(slot.label)}</span>
+          <span class="slot-chem-pill" style="color:${chemColor}">★${playerChem}</span>
+        `;
+        btn.appendChild(overlay);
       } else {
-        t.results.push({ round: roundCfg.round, outcome: outcomeKey, myGoals, oppGoals, reward: roundTotal });
-        t.status = "eliminated";
+        btn.innerHTML = `
+          <span class="slot-pos-tag">${escapeHtml(slot.label)}</span>
+          <span class="slot-empty-label">+ Выбрать</span>
+        `;
       }
-      saveState();
-      updateHeaderUI();
-      renderMatchesTab();
-      renderHomeTab();
+      rowEl.appendChild(btn);
+    });
+    slotsContainer.appendChild(rowEl);
+  });
+
+  updateClubHubSummary();
+}
+
+function handleFormationChange(newFormationKey) {
+  const nextCfg = getFormationConfig(newFormationKey);
+  if (state.formation === nextCfg.key) return;
+
+  const previousEntries = getActiveSquadPlayers();
+  state.formation = nextCfg.key;
+  const nextSquad = createEmptySquad(nextCfg.key);
+  const usedIds = new Set();
+
+  previousEntries.forEach(({ slot, player }) => {
+    const exactFree = nextCfg.slots.find((s) => s.label === slot.label && !nextSquad[s.id] && !usedIds.has(player.id));
+    if (exactFree) {
+      nextSquad[exactFree.id] = player.id;
+      usedIds.add(player.id);
     }
   });
-}
 
-function restartTournament() {
-  const prevWins = getActiveCupState(activeCupId).winsCount || 0;
-  state.cups[activeCupId] = { ...createFreshCupState(), winsCount: prevWins };
-  saveState();
-  renderMatchesTab();
-  renderHomeTab();
-}
-
-function openSlotPicker(slotId) {
-  const slot = getFormationSlots().find((s) => s.id === slotId);
-  if (!slot) return;
-
-  activeSlotId = slotId;
-  const modal = document.getElementById("player-picker-modal");
-  const titleEl = document.getElementById("picker-title");
-  const subtitleEl = document.getElementById("picker-subtitle");
-  const removeBtn = document.getElementById("remove-from-slot-btn");
-  const listEl = document.getElementById("picker-list");
-
-  titleEl.textContent = `Позиция: ${slot.label} (${state.formation})`;
-  subtitleEl.textContent = `Игроков в клубе: ${state.clubIds.length}`;
-  removeBtn.classList.toggle("hidden", !state.squad[slotId]);
-
-  listEl.innerHTML = "";
-  const assignedMap = new Map();
-  Object.entries(state.squad).forEach(([sId, pId]) => { if (pId) assignedMap.set(pId, sId); });
-
-  const clubPlayers = DB_LIST
-    .filter((p) => state.clubIds.includes(p.id))
-    .sort((a, b) => {
-      const aMatch = isPositionMatch(a.position, slot.label) ? 1 : 0;
-      const bMatch = isPositionMatch(b.position, slot.label) ? 1 : 0;
-      if (bMatch !== aMatch) return bMatch - aMatch;
-      return b.rating - a.rating;
-    });
-
-  if (clubPlayers.length === 0) {
-    listEl.innerHTML = `<div class="empty-state">В клубе пока нет игроков. Откройте паки, чтобы пополнить состав.</div>`;
-  } else {
-    clubPlayers.forEach((player) => {
-      const item = document.createElement("button");
-      item.type = "button";
-      item.className = "picker-item";
-
-      const existingSlotId = assignedMap.get(player.id);
-      const existingSlot = existingSlotId ? getFormationSlots().find((s) => s.id === existingSlotId) : null;
-      const posFit = isPositionMatch(player.position, slot.label);
-
-      let statusTag = posFit ? "Родная позиция" : "Неродная позиция";
-      let tagClass = "picker-tag";
-      if (existingSlot) {
-        statusTag = existingSlot.id === slotId ? "В этом слоте" : `В слоте ${existingSlot.label}`;
-        tagClass = "picker-tag in-squad";
-      }
-
-      const thumbUrl = getCustomCardImageUrl(player);
-      const rarityName = RARITY_LABELS[player.rarity] || player.rarity;
-      item.innerHTML = `
-        <div class="picker-player-main">
-          <img class="picker-card-thumb" src="${escapeAttr(thumbUrl)}" alt="" loading="lazy" decoding="async">
-          <span class="picker-ovr">${player.rating}</span>
-          <div>
-            <div class="picker-name">${escapeHtml(player.name)}</div>
-            <div class="picker-meta">${escapeHtml(player.position)} • ${escapeHtml(player.club)} • ${escapeHtml(rarityName)}</div>
-          </div>
-        </div>
-        <span class="${tagClass}">${escapeHtml(statusTag)}</span>
-      `;
-      item.addEventListener("click", () => assignPlayerToSlot(slotId, player.id));
-      listEl.appendChild(item);
-    });
-  }
-  modal.classList.remove("hidden");
-}
-
-function closeSlotPicker() {
-  activeSlotId = null;
-  const modal = document.getElementById("player-picker-modal");
-  if (modal) modal.classList.add("hidden");
-}
-
-function assignPlayerToSlot(slotId, playerId) {
-  Object.keys(state.squad).forEach((key) => {
-    if (state.squad[key] === playerId) state.squad[key] = null;
+  previousEntries.forEach(({ player }) => {
+    if (usedIds.has(player.id)) return;
+    const compatFree = nextCfg.slots.find((s) => !nextSquad[s.id] && isPositionMatch(player.position, s.label));
+    if (compatFree) {
+      nextSquad[compatFree.id] = player.id;
+      usedIds.add(player.id);
+    }
   });
-  state.squad[slotId] = playerId;
-  saveState();
-  closeSlotPicker();
-  renderSquad();
-  renderMatchesTab();
-}
 
-function clearActiveSlot() {
-  if (!activeSlotId) return;
-  state.squad[activeSlotId] = null;
+  state.squad = nextSquad;
   saveState();
-  closeSlotPicker();
   renderSquad();
   renderMatchesTab();
 }
 
 function autoBuildSquad() {
-  const newSquad = createEmptySquad(state.formation);
-  const usedIds = new Set();
-  const availablePlayers = DB_LIST.filter((p) => state.clubIds.includes(p.id)).sort((a, b) => b.rating - a.rating);
+  const ownedUnique = Array.from(new Set(state.clubIds)).map(getPlayerById).filter(Boolean);
   const slots = getFormationSlots(state.formation);
+  const usedIds = new Set();
+  const nextSquad = createEmptySquad(state.formation);
+
+  const exactSorted = [...ownedUnique].sort((a, b) => b.rating - a.rating);
+  slots.forEach((slot) => {
+    const candidate = exactSorted.find((p) => !usedIds.has(p.id) && p.position === slot.label);
+    if (candidate) {
+      nextSquad[slot.id] = candidate.id;
+      usedIds.add(candidate.id);
+    }
+  });
 
   slots.forEach((slot) => {
-    const exact = availablePlayers.find((p) => !usedIds.has(p.id) && p.position === slot.label);
-    if (exact) { newSquad[slot.id] = exact.id; usedIds.add(exact.id); }
-  });
-  slots.forEach((slot) => {
-    if (newSquad[slot.id]) return;
-    const compatible = availablePlayers.find((p) => !usedIds.has(p.id) && isPositionMatch(p.position, slot.label));
-    if (compatible) { newSquad[slot.id] = compatible.id; usedIds.add(compatible.id); }
-  });
-  slots.forEach((slot) => {
-    if (newSquad[slot.id]) return;
-    const fallback = availablePlayers.find((p) => !usedIds.has(p.id));
-    if (fallback) { newSquad[slot.id] = fallback.id; usedIds.add(fallback.id); }
+    if (nextSquad[slot.id]) return;
+    const candidate = exactSorted.find((p) => !usedIds.has(p.id) && isPositionMatch(p.position, slot.label));
+    if (candidate) {
+      nextSquad[slot.id] = candidate.id;
+      usedIds.add(candidate.id);
+    }
   });
 
-  state.squad = newSquad;
+  slots.forEach((slot) => {
+    if (nextSquad[slot.id]) return;
+    const candidate = exactSorted.find((p) => !usedIds.has(p.id));
+    if (candidate) {
+      nextSquad[slot.id] = candidate.id;
+      usedIds.add(candidate.id);
+    }
+  });
+
+  state.squad = nextSquad;
   saveState();
   renderSquad();
   renderMatchesTab();
@@ -2439,25 +1722,796 @@ function clearSquad() {
   renderMatchesTab();
 }
 
-function switchTab(tabName) {
+function openPlayerPicker(slotId) {
+  const slot = getFormationSlots().find((s) => s.id === slotId);
+  if (!slot) return;
+
+  activeSlotId = slotId;
+  const modal = document.getElementById("player-picker-modal");
+  const title = document.getElementById("picker-title");
+  const subtitle = document.getElementById("picker-subtitle");
+  const list = document.getElementById("picker-list");
+  const removeBtn = document.getElementById("remove-from-slot-btn");
+
+  title.textContent = `Выбор игрока на позицию ${slot.label}`;
+  subtitle.textContent = "Сначала показаны игроки, подходящие под слот";
+  removeBtn.classList.toggle("hidden", !state.squad[slotId]);
+
+  const slotAssignments = new Map();
+  getFormationSlots().forEach((s) => {
+    if (state.squad[s.id]) slotAssignments.set(state.squad[s.id], s.label);
+  });
+
+  const uniquePlayers = Array.from(new Set(state.clubIds)).map(getPlayerById).filter(Boolean);
+  uniquePlayers.sort((a, b) => {
+    const aExact = a.position === slot.label ? 1 : 0;
+    const bExact = b.position === slot.label ? 1 : 0;
+    if (aExact !== bExact) return bExact - aExact;
+
+    const aMatch = isPositionMatch(a.position, slot.label) ? 1 : 0;
+    const bMatch = isPositionMatch(b.position, slot.label) ? 1 : 0;
+    if (aMatch !== bMatch) return bMatch - aMatch;
+    return b.rating - a.rating;
+  });
+
+  list.innerHTML = "";
+  if (uniquePlayers.length === 0) {
+    list.innerHTML = `<div class="empty-state">В клубе пока нет игроков. Откройте пак во вкладке «Паки».</div>`;
+  } else {
+    uniquePlayers.forEach((player) => {
+      const assignedPos = slotAssignments.get(player.id);
+      const isCurrentSlot = state.squad[slotId] === player.id;
+      const posFitText = player.position === slot.label
+        ? "Родная позиция"
+        : isPositionMatch(player.position, slot.label)
+          ? "Совместимая"
+          : "Неродная";
+
+      const item = document.createElement("button");
+      item.type = "button";
+      item.className = "picker-item";
+      item.innerHTML = `
+        <div class="picker-player-main">
+          <img class="picker-card-thumb" src="${escapeAttr(getCustomCardImageUrl(player))}" alt="" loading="lazy" decoding="async" onerror="this.style.display='none'">
+          <div class="picker-ovr">${escapeHtml(player.rating)}</div>
+          <div>
+            <div class="picker-name">${escapeHtml(player.name)}</div>
+            <div class="picker-meta">${escapeHtml(player.position)} • ${escapeHtml(player.club)} • ${posFitText}</div>
+          </div>
+        </div>
+        <div class="picker-tag ${assignedPos ? "in-squad" : ""}">
+          ${isCurrentSlot ? "На этом слоте" : assignedPos ? `В составе (${assignedPos})` : "В клубе"}
+        </div>
+      `;
+      item.addEventListener("click", () => assignPlayerToSlot(player.id));
+      list.appendChild(item);
+    });
+  }
+  modal.classList.remove("hidden");
+}
+
+function closePlayerPicker() {
+  activeSlotId = null;
+  document.getElementById("player-picker-modal").classList.add("hidden");
+}
+
+function assignPlayerToSlot(playerId) {
+  if (!activeSlotId) return;
+  getFormationSlots().forEach((s) => {
+    if (state.squad[s.id] === playerId) state.squad[s.id] = null;
+  });
+  state.squad[activeSlotId] = playerId;
+  saveState();
+  closePlayerPicker();
+  renderSquad();
+  renderMatchesTab();
+}
+
+function removePlayerFromActiveSlot() {
+  if (!activeSlotId) return;
+  state.squad[activeSlotId] = null;
+  saveState();
+  closePlayerPicker();
+  renderSquad();
+  renderMatchesTab();
+}
+
+function pickWeightedScorer(players, fallbackLabel) {
+  if (!players.length) return fallbackLabel;
+  const weights = players.map((p) => {
+    if (p.position === "ST") return 5.0;
+    if (p.position === "LW" || p.position === "RW") return 3.6;
+    if (p.position === "CAM") return 3.0;
+    if (p.position === "CM") return 1.8;
+    if (p.position === "CDM") return 1.0;
+    if (p.position === "LB" || p.position === "RB" || p.position === "CB") return 0.55;
+    return 0.1;
+  });
+  const total = weights.reduce((a, b) => a + b, 0);
+  let r = Math.random() * total;
+  for (let i = 0; i < players.length; i++) {
+    if (r < weights[i]) return players[i].name;
+    r -= weights[i];
+  }
+  return players[0].name;
+}
+
+function generateMatchSimulationScript(myPower, opponent, players, cupModifiers = null) {
+  const diff = myPower - opponent.ovr;
+  const chemWeight = cupModifiers?.chemistryWeight ?? 1.0;
+  const lateClutchBonus = cupModifiers?.lateClutchBonus ?? 0;
+  const pressingBonus = cupModifiers?.pressingBonus ?? 0;
+
+  const adjustedDiff = diff + (chemWeight - 1) * 4 + pressingBonus * 0.6;
+  const myLambda = Math.max(0.55, Math.min(3.8, 1.55 + adjustedDiff * 0.055));
+  const oppLambda = Math.max(0.45, Math.min(3.4, 1.45 - adjustedDiff * 0.048));
+
+  const events = [];
+  let myGoals = 0;
+  let oppGoals = 0;
+  const myScorers = [];
+
+  const goalMinutes = [7, 14, 22, 29, 36, 43, 51, 58, 66, 73, 81, 88].filter(() => Math.random() < 0.42);
+  goalMinutes.forEach((minute) => {
+    const isLate = minute >= 75;
+    const myShare = Math.max(0.18, Math.min(0.84, (myLambda / (myLambda + oppLambda)) + (isLate ? lateClutchBonus : 0)));
+    if (Math.random() < myShare) {
+      myGoals++;
+      const scorer = pickWeightedScorer(players, "Игрок основы");
+      myScorers.push(`${scorer} ${minute}'`);
+      events.push({
+        minute,
+        type: "goal_my",
+        tag: "ГОЛ",
+        text: `Гол! ${scorer} точно завершает атаку вашего клуба.`,
+        myGoals,
+        oppGoals
+      });
+    } else {
+      oppGoals++;
+      events.push({
+        minute,
+        type: "goal_opp",
+        tag: "ГОЛ СОПЕРНИКА",
+        text: `${opponent.name} реализует момент и сравнивает/увеличивает счёт.`,
+        myGoals,
+        oppGoals
+      });
+    }
+  });
+
+  [19, 41, 63, 77, 86].forEach((minute) => {
+    if (Math.random() < 0.24) {
+      const target = Math.random() < 0.55 ? players[Math.floor(Math.random() * players.length)]?.name || "Игрок" : `${opponent.name}`;
+      events.push({
+        minute,
+        type: "card",
+        tag: "ЖК",
+        text: `Жёлтая карточка: ${target} получает предупреждение за жёсткий стык.`,
+        myGoals,
+        oppGoals
+      });
+    }
+  });
+
+  [12, 33, 54, 70, 84].forEach((minute) => {
+    if (Math.random() < 0.35) {
+      events.push({
+        minute,
+        type: "chance",
+        tag: "МОМЕНТ",
+        text: Math.random() < 0.55
+          ? "Острый проход по флангу — вратарь соперника спасает ворота!"
+          : "Контратака соперника прерывается надёжным отбором в штрафной.",
+        myGoals,
+        oppGoals
+      });
+    }
+  });
+
+  events.sort((a, b) => a.minute - b.minute);
+  let runningMy = 0;
+  let runningOpp = 0;
+  events.forEach((ev) => {
+    if (ev.type === "goal_my") runningMy++;
+    if (ev.type === "goal_opp") runningOpp++;
+    ev.myGoals = runningMy;
+    ev.oppGoals = runningOpp;
+  });
+
+  const outcome = myGoals > oppGoals ? "win" : myGoals < oppGoals ? "loss" : "draw";
+  return { myGoals, oppGoals, outcome, myScorers, events };
+}
+
+function appendMatchEventRow(ev) {
+  const feed = document.getElementById("match-sim-feed");
+  if (!feed) return;
+  const row = document.createElement("div");
+  const cls = ev.type === "goal_my"
+    ? "event-goal-my"
+    : ev.type === "goal_opp"
+      ? "event-goal-opp"
+      : ev.type === "card"
+        ? "event-card"
+        : "";
+  row.className = `match-event-row ${cls}`;
+  row.innerHTML = `
+    <span class="match-event-minute">${ev.minute}'</span>
+    <span class="match-event-tag">${escapeHtml(ev.tag)}</span>
+    <div class="match-event-body">${escapeHtml(ev.text)} <strong>(${ev.myGoals}:${ev.oppGoals})</strong></div>
+  `;
+  feed.appendChild(row);
+  feed.scrollTop = feed.scrollHeight;
+  setElementText("match-sim-events-count", `${feed.children.length} событий`);
+}
+
+function stopMatchSimulationTimer() {
+  if (matchSimTimer) {
+    clearInterval(matchSimTimer);
+    matchSimTimer = null;
+  }
+}
+
+function applyMatchOutcomeToState(sim, context) {
+  const { opponent, isTournament, cupId, roundInfo } = context;
+  const stats = normalizeMatchStats(state.matchStats, state.matchHistory);
+  if (sim.outcome === "win") stats.wins++;
+  else if (sim.outcome === "draw") stats.draws++;
+  else stats.losses++;
+  stats.goalsFor += sim.myGoals;
+  stats.goalsAgainst += sim.oppGoals;
+  state.matchStats = stats;
+
+  let reward = 0;
+  let bonusReward = 0;
+  let tournamentMessage = "";
+
+  if (isTournament) {
+    const cup = getCupConfig(cupId);
+    const cupState = getActiveCupState(cupId);
+
+    if (sim.outcome === "win") {
+      reward = roundInfo.matchReward;
+      cupState.results.push({
+        round: roundInfo.round,
+        stage: roundInfo.stage,
+        opponentName: opponent.name,
+        myGoals: sim.myGoals,
+        oppGoals: sim.oppGoals,
+        outcome: "win",
+        reward
+      });
+
+      if (roundInfo.round >= cup.rounds.length) {
+        cupState.status = "champion";
+        cupState.currentRoundIndex = cup.rounds.length;
+        cupState.winsCount = (cupState.winsCount || 0) + 1;
+        bonusReward = cup.championBonus;
+        tournamentMessage = `Чемпион ${cup.name}! Бонус +${bonusReward} монет`;
+      } else {
+        cupState.currentRoundIndex = roundInfo.round;
+        tournamentMessage = `Победа в раунде ${roundInfo.round}! Следующий этап открыт`;
+      }
+    } else {
+      cupState.status = "eliminated";
+      cupState.results.push({
+        round: roundInfo.round,
+        stage: roundInfo.stage,
+        opponentName: opponent.name,
+        myGoals: sim.myGoals,
+        oppGoals: sim.oppGoals,
+        outcome: sim.outcome,
+        reward: 0
+      });
+      tournamentMessage = `Вылет в турнире «${cup.name}» (${roundInfo.stage}). Начните новый розыгрыш`;
+    }
+
+    if (cupId === DEFAULT_CUP_ID) {
+      state.tournament = {
+        currentRoundIndex: cupState.currentRoundIndex,
+        status: cupState.status,
+        results: cupState.results
+      };
+    }
+  } else {
+    reward = sim.outcome === "win" ? opponent.winReward : sim.outcome === "draw" ? Math.round(opponent.winReward * 0.35) : 75;
+  }
+
+  const totalReward = reward + bonusReward;
+  state.coins += totalReward;
+
+  state.matchHistory.unshift({
+    id: Date.now(),
+    opponentName: isTournament ? `${opponent.name} (${getCupConfig(cupId).name}, R${roundInfo.round})` : opponent.name,
+    opponentOvr: opponent.ovr,
+    myGoals: sim.myGoals,
+    oppGoals: sim.oppGoals,
+    outcome: sim.outcome,
+    reward: totalReward,
+    scorers: sim.myScorers
+  });
+  state.matchHistory = state.matchHistory.slice(0, MAX_MATCH_HISTORY);
+
+  saveState();
+  updateHeaderUI();
+
+  if (!isTournament) {
+    lastCompletedMatchView = {
+      opponentName: opponent.name,
+      myGoals: sim.myGoals,
+      oppGoals: sim.oppGoals,
+      outcome: sim.outcome,
+      reward: totalReward,
+      scorers: sim.myScorers
+    };
+    renderLastMatchResult(lastCompletedMatchView);
+  }
+
+  renderMatchesTab();
+  if (activeTab === "stats") renderStatsTab();
+  return { totalReward, tournamentMessage };
+}
+
+function finishMatchSimulation(skipToEnd = false) {
+  if (!activeMatchSim || activeMatchSim.finished) return;
+  stopMatchSimulationTimer();
+
+  const { sim, context } = activeMatchSim;
+  while (activeMatchSim.eventIndex < sim.events.length) {
+    appendMatchEventRow(sim.events[activeMatchSim.eventIndex++]);
+  }
+
+  activeMatchSim.minute = 90;
+  activeMatchSim.finished = true;
+  setElementText("match-sim-clock", "90' FT");
+  setElementText("match-sim-score", `${sim.myGoals} : ${sim.oppGoals}`);
+  const bar = document.getElementById("match-sim-progress-bar");
+  if (bar) bar.style.width = "100%";
+
+  const { totalReward, tournamentMessage } = applyMatchOutcomeToState(sim, context);
+  const summaryEl = document.getElementById("match-sim-summary");
+  const outcomeLabel = sim.outcome === "win" ? "Победа" : sim.outcome === "draw" ? "Ничья" : "Поражение";
+
+  if (summaryEl) {
+    summaryEl.classList.remove("hidden");
+    summaryEl.innerHTML = `
+      <div>
+        <strong>${outcomeLabel} • Итоговый счёт ${sim.myGoals}:${sim.oppGoals}</strong>
+        ${tournamentMessage ? `<div class="club-subtitle">${escapeHtml(tournamentMessage)}</div>` : ""}
+      </div>
+      <div class="match-reward-box">+${totalReward} монет</div>
+    `;
+  }
+
+  document.getElementById("match-skip-btn")?.classList.add("hidden");
+  document.getElementById("match-sim-done-btn")?.classList.remove("hidden");
+  if (skipToEnd) {
+    const feed = document.getElementById("match-sim-feed");
+    if (feed) feed.scrollTop = feed.scrollHeight;
+  }
+}
+
+function startMatchSimulationModal(context) {
+  stopMatchSimulationTimer();
+  const activeEntries = getActiveSquadPlayers();
+  const ovr = calculateSquadOVR(activeEntries);
+  const chem = calculateTotalChemistry(activeEntries);
+  const myPower = calculateTeamPower(ovr, chem);
+  const players = activeEntries.map((e) => e.player);
+  const cupModifiers = context.isTournament ? getCupConfig(context.cupId).simModifiers : null;
+  const sim = generateMatchSimulationScript(myPower, context.opponent, players, cupModifiers);
+
+  activeMatchSim = {
+    context,
+    sim,
+    minute: 0,
+    eventIndex: 0,
+    speedMs: 260,
+    finished: false
+  };
+
+  setElementText("match-sim-mode-badge", context.isTournament ? `КУБОК • РАУНД ${context.roundInfo.round}` : "ТОВАРИЩЕСКИЙ МАТЧ");
+  setElementText("match-sim-title", context.isTournament ? `${getCupConfig(context.cupId).name} — ${context.roundInfo.stage}` : `Матч против ${context.opponent.name}`);
+  setElementText("match-sim-my-power", `OVR ${ovr} • Сыгр. ${chem}/33 • Сила ${myPower.toFixed(1)}`);
+  setElementText("match-sim-opp-name", context.opponent.name);
+  setElementText("match-sim-opp-power", `OVR ${context.opponent.ovr}`);
+  setElementText("match-sim-score", "0 : 0");
+  setElementText("match-sim-clock", "0'");
+  setElementText("match-sim-events-count", "0 событий");
+
+  const bar = document.getElementById("match-sim-progress-bar");
+  if (bar) bar.style.width = "0%";
+  const feed = document.getElementById("match-sim-feed");
+  if (feed) feed.innerHTML = "";
+  const summary = document.getElementById("match-sim-summary");
+  if (summary) {
+    summary.classList.add("hidden");
+    summary.innerHTML = "";
+  }
+  document.getElementById("match-skip-btn")?.classList.remove("hidden");
+  document.getElementById("match-sim-done-btn")?.classList.add("hidden");
+  document.getElementById("match-sim-modal")?.classList.remove("hidden");
+
+  const runTick = () => {
+    if (!activeMatchSim || activeMatchSim.finished) return;
+    activeMatchSim.minute = Math.min(90, activeMatchSim.minute + 3);
+    setElementText("match-sim-clock", `${activeMatchSim.minute}'`);
+    if (bar) bar.style.width = `${Math.round((activeMatchSim.minute / 90) * 100)}%`;
+
+    while (
+      activeMatchSim.eventIndex < sim.events.length &&
+      sim.events[activeMatchSim.eventIndex].minute <= activeMatchSim.minute
+    ) {
+      const ev = sim.events[activeMatchSim.eventIndex++];
+      appendMatchEventRow(ev);
+      setElementText("match-sim-score", `${ev.myGoals} : ${ev.oppGoals}`);
+    }
+
+    if (activeMatchSim.minute >= 90) finishMatchSimulation(false);
+  };
+
+  const restartInterval = () => {
+    stopMatchSimulationTimer();
+    matchSimTimer = setInterval(runTick, activeMatchSim.speedMs);
+  };
+
+  activeMatchSim.restartInterval = restartInterval;
+  restartInterval();
+}
+
+function closeMatchSimModal() {
+  stopMatchSimulationTimer();
+  activeMatchSim = null;
+  document.getElementById("match-sim-modal")?.classList.add("hidden");
+}
+
+function setMatchSimSpeed(multiplier) {
+  if (!activeMatchSim || activeMatchSim.finished) return;
+  activeMatchSim.speedMs = multiplier === 2 ? 120 : 260;
+  document.getElementById("match-speed-1x-btn")?.classList.toggle("active-speed", multiplier === 1);
+  document.getElementById("match-speed-2x-btn")?.classList.toggle("active-speed", multiplier === 2);
+  activeMatchSim.restartInterval?.();
+}
+
+function renderLastMatchResult(result) {
+  const resultEl = document.getElementById("match-result");
+  if (!resultEl || !result) return;
+
+  const badgeClass = result.outcome === "win" ? "outcome-win" : result.outcome === "draw" ? "outcome-draw" : "outcome-loss";
+  const badgeText = result.outcome === "win" ? "Победа" : result.outcome === "draw" ? "Ничья" : "Поражение";
+  const scorersText = result.scorers && result.scorers.length > 0 ? `Голы: ${result.scorers.join(", ")}` : "Без забитых мячей игроками основы";
+
+  resultEl.classList.remove("hidden");
+  resultEl.innerHTML = `
+    <div>
+      <div class="match-scoreboard">
+        <span class="match-outcome-badge ${badgeClass}">${badgeText}</span>
+        <span class="match-score-text">Мой клуб ${result.myGoals} : ${result.oppGoals} ${escapeHtml(result.opponentName)}</span>
+      </div>
+      <div class="match-scorers">${escapeHtml(scorersText)}</div>
+    </div>
+    <div class="match-reward-box">+${result.reward} монет</div>
+  `;
+}
+
+function updateMatchScoutingCard(squadCount, ovr, chem) {
+  const oppKey = document.getElementById("opponent-select")?.value || "amateur";
+  const opp = OPPONENTS[oppKey] || OPPONENTS.amateur;
+  const myPower = calculateTeamPower(ovr, chem);
+  const winChance = estimateWinChancePct(myPower, opp.ovr);
+
+  setElementText("scouting-my-name", `Схема ${state.formation}`);
+  setElementText("scouting-my-ovr", squadCount === 11 ? `OVR ${ovr} • Сыгр. ${chem}/33 • Сила ${myPower.toFixed(1)}` : `Состав: ${squadCount}/11`);
+  setElementText("scouting-opp-name", opp.name);
+  setElementText("scouting-opp-meta", `OVR ${opp.ovr} • Приз: +${opp.winReward}`);
+  setElementText("scouting-win-chance", squadCount === 11 ? `Шанс победы: ~${winChance}%` : "Нужно 11 игроков");
+}
+
+function renderCupSelectorUI() {
+  const grid = document.getElementById("cup-selector-grid");
+  const summary = document.getElementById("cup-trophies-summary");
+  const hubTrophies = document.getElementById("matches-hub-trophies");
+
+  let wonCupsCount = 0;
+  CUP_ORDER.forEach((id) => {
+    const cupState = getActiveCupState(id);
+    if (cupState.status === "champion" || (cupState.winsCount || 0) > 0) wonCupsCount++;
+  });
+
+  if (summary) summary.textContent = `Трофеев: ${wonCupsCount} / ${CUP_ORDER.length}`;
+  if (hubTrophies) hubTrophies.textContent = `Трофеев: ${wonCupsCount} / ${CUP_ORDER.length}`;
+  if (!grid) return;
+
+  grid.innerHTML = "";
+  CUP_ORDER.forEach((id) => {
+    const cup = SPECIAL_CUPS[id];
+    const cupState = getActiveCupState(id);
+    const isActive = id === activeCupId;
+    const wins = cupState.winsCount || 0;
+    const statusText = cupState.status === "champion"
+      ? "Чемпион"
+      : cupState.status === "eliminated"
+        ? "Вылет"
+        : `Раунд ${Math.min(cup.rounds.length, cupState.currentRoundIndex + 1)}/${cup.rounds.length}`;
+
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.setAttribute("role", "listitem");
+    btn.className = `cup-tab-card ${cup.themeClass}${isActive ? " active" : ""}`;
+    btn.innerHTML = `
+      <div class="cup-tab-top">
+        <span class="cup-tab-icon">${CUP_ICONS[id] || CUP_ICONS.challenge}</span>
+        ${wins > 0 ? `<span class="cup-trophy-chip">🏆 ${wins}</span>` : ""}
+      </div>
+      <span class="cup-tab-name">${escapeHtml(cup.name)}</span>
+      <span class="cup-tab-sub">${escapeHtml(statusText)} • +${cup.championBonus}</span>
+    `;
+    btn.addEventListener("click", () => openTournamentBrief(id));
+    grid.appendChild(btn);
+  });
+}
+
+function renderTournamentUI(squadCount) {
+  renderCupSelectorUI();
+  const cup = getCupConfig(activeCupId);
+  const cupState = getActiveCupState(activeCupId);
+  const stageEl = document.getElementById("cup-active-stage");
+  if (stageEl) {
+    CUP_ORDER.forEach((id) => stageEl.classList.remove(SPECIAL_CUPS[id].themeClass));
+    stageEl.classList.add(cup.themeClass);
+  }
+
+  setElementText("cup-active-badge", cup.badge);
+  setElementText("cup-active-wins", `Побед: ${cupState.winsCount || 0}`);
+  setElementText("tournament-title", `${cup.name} • Мини-турнир`);
+  setElementText("tournament-subtitle", `Пройдите ${cup.rounds.length} раунда подряд и получите бонус +${cup.championBonus} монет`);
+  setElementText("cup-effect-note", cup.effectNote);
+
+  const constraintEval = evaluateCupConstraints(activeCupId);
+  const barEl = document.getElementById("cup-constraints-bar");
+  if (barEl) {
+    barEl.innerHTML = constraintEval.checks
+      .map((c) => `<span class="cup-constraint-chip ${c.ok ? "ok" : "fail"}">${c.ok ? "✓" : "!"} ${escapeHtml(c.label)}</span>`)
+      .join("");
+  }
+
+  const roundsEl = document.getElementById("tournament-rounds");
+  const playBtn = document.getElementById("play-tournament-match-btn");
+  const bannerEl = document.getElementById("tournament-banner");
+  const progressFill = document.getElementById("tournament-progress-fill");
+  if (!roundsEl || !playBtn || !bannerEl) return;
+
+  const wonRounds = cupState.results.filter((r) => r.outcome === "win").length;
+  if (progressFill) {
+    progressFill.style.width = `${Math.round((wonRounds / cup.rounds.length) * 100)}%`;
+  }
+
+  roundsEl.innerHTML = "";
+  cup.rounds.forEach((roundInfo, idx) => {
+    const res = cupState.results[idx];
+    let statusClass = "";
+    let statusLabel = "Ожидает";
+    let badgeText = "WAIT";
+
+    if (res) {
+      if (res.outcome === "win") { statusClass = "won"; statusLabel = `Победа ${res.myGoals}:${res.oppGoals}`; badgeText = "WIN"; }
+      else if (res.outcome === "draw") { statusClass = "lost"; statusLabel = `Ничья ${res.myGoals}:${res.oppGoals}`; badgeText = "DRAW"; }
+      else { statusClass = "lost"; statusLabel = `Поражение ${res.myGoals}:${res.oppGoals}`; badgeText = "LOSS"; }
+    } else if (cupState.status === "active" && idx === cupState.currentRoundIndex) {
+      statusClass = "current";
+      statusLabel = "Текущий раунд";
+      badgeText = "NEXT";
+    }
+
+    const card = document.createElement("div");
+    card.className = `round-card ${statusClass}`;
+    card.innerHTML = `
+      <div class="round-header">
+        <span>Раунд ${roundInfo.round} • ${escapeHtml(roundInfo.stage)}</span>
+        <span class="round-badge-pill">${badgeText}</span>
+      </div>
+      <div class="round-opp">${escapeHtml(roundInfo.opponentName)}</div>
+      <div class="round-meta">OVR ${roundInfo.ovr} • Приз: +${roundInfo.matchReward} • ${statusLabel}</div>
+    `;
+    roundsEl.appendChild(card);
+  });
+
+  if (cupState.status === "champion") {
+    playBtn.disabled = true;
+    playBtn.textContent = "Кубок взят!";
+    bannerEl.className = "tournament-banner champion";
+    bannerEl.innerHTML = `<span>🏆 Чемпион «${escapeHtml(cup.name)}»! Бонус +${cup.championBonus} монет начислен.</span>`;
+    bannerEl.classList.remove("hidden");
+  } else if (cupState.status === "eliminated") {
+    playBtn.disabled = true;
+    playBtn.textContent = "Турнир завершён";
+    bannerEl.className = "tournament-banner eliminated";
+    bannerEl.innerHTML = `<span>Команда выбыла из «${escapeHtml(cup.name)}». Нажмите «Новый турнир», чтобы попробовать снова.</span>`;
+    bannerEl.classList.remove("hidden");
+  } else {
+    const nextRound = cup.rounds[cupState.currentRoundIndex] || cup.rounds[0];
+    playBtn.textContent = `Сыграть раунд ${nextRound.round}`;
+    playBtn.disabled = squadCount < 11 || !constraintEval.isValid;
+    bannerEl.classList.add("hidden");
+  }
+}
+
+function playTournamentRound() {
+  const cup = getCupConfig(activeCupId);
+  const cupState = getActiveCupState(activeCupId);
+  if (cupState.status !== "active") return;
+  if (getActiveSquadPlayers().length < 11 || !evaluateCupConstraints(activeCupId).isValid) return;
+
+  const roundInfo = cup.rounds[cupState.currentRoundIndex];
+  if (!roundInfo) return;
+
+  startMatchSimulationModal({
+    isTournament: true,
+    cupId: activeCupId,
+    roundInfo,
+    opponent: { name: roundInfo.opponentName, ovr: roundInfo.ovr, winReward: roundInfo.matchReward }
+  });
+}
+
+function restartTournament() {
+  const cupState = createFreshCupState();
+  cupState.winsCount = getActiveCupState(activeCupId).winsCount || 0;
+  state.cups[activeCupId] = cupState;
+  if (activeCupId === DEFAULT_CUP_ID) state.tournament = createFreshTournament();
+  saveState();
+  renderTournamentUI(getActiveSquadPlayers().length);
+}
+
+function renderMatchHistory() {
+  const listEl = document.getElementById("match-history-list");
+  const countEl = document.getElementById("history-count");
+  if (!listEl || !countEl) return;
+
+  const history = Array.isArray(state.matchHistory) ? state.matchHistory : [];
+  countEl.textContent = `${history.length} ${history.length === 1 ? "матч" : history.length < 5 ? "матча" : "матчей"}`;
+  listEl.innerHTML = "";
+
+  if (history.length === 0) {
+    listEl.innerHTML = `<div class="history-empty">История матчей пока пуста. Сыграйте первый матч!</div>`;
+    return;
+  }
+
+  history.forEach((item) => {
+    const badgeClass = item.outcome === "win" ? "outcome-win" : item.outcome === "draw" ? "outcome-draw" : "outcome-loss";
+    const badgeText = item.outcome === "win" ? "W" : item.outcome === "draw" ? "D" : "L";
+    const scorersText = item.scorers && item.scorers.length > 0 ? ` • ${item.scorers.join(", ")}` : "";
+
+    const row = document.createElement("div");
+    row.className = "history-item";
+    row.innerHTML = `
+      <div class="history-left">
+        <span class="match-outcome-badge ${badgeClass}">${badgeText}</span>
+        <span class="history-score">${item.myGoals} : ${item.oppGoals} vs ${escapeHtml(item.opponentName)}</span>
+        <span class="history-scorers">${escapeHtml(scorersText)}</span>
+      </div>
+      <div class="history-right">
+        <span>OVR ${item.opponentOvr}</span>
+        <span class="history-reward">+${item.reward}</span>
+      </div>
+    `;
+    listEl.appendChild(row);
+  });
+}
+
+function renderMatchesTab() {
+  const activeEntries = getActiveSquadPlayers();
+  const squadCount = activeEntries.length;
+  const ovr = calculateSquadOVR(activeEntries);
+  const chem = calculateTotalChemistry(activeEntries);
+  const power = calculateTeamPower(ovr, chem);
+  const hint = document.getElementById("match-hint");
+  const playBtn = document.getElementById("play-match-btn");
+
+  setElementText("match-readiness-formation", state.formation);
+  setElementText("match-readiness-slots", `${squadCount} / 11`);
+  setElementText("match-readiness-ovr", ovr);
+  setElementText("match-readiness-chem", `${chem} / 33`);
+  setElementText("match-readiness-power", squadCount > 0 ? power.toFixed(1) : "0.0");
+
+  if (hint) {
+    hint.textContent = squadCount < 11
+      ? `Выставлено ${squadCount} из 11 игроков. Заполните весь состав во вкладке «Мой клуб → Состав».`
+      : `Состав готов (${state.formation}) • Рейтинг ${ovr} • Сыгранность ${chem}/33 • Сила ${power.toFixed(1)}`;
+  }
+
+  if (playBtn) playBtn.disabled = squadCount < 11;
+  updateMatchScoutingCard(squadCount, ovr, chem);
+  renderTournamentUI(squadCount);
+}
+
+function renderStatsTab() {
+  const summary = getMatchSummaryStats();
+  setElementText("stat-wins", summary.wins);
+  setElementText("stat-draws", summary.draws);
+  setElementText("stat-losses", summary.losses);
+  setElementText("stat-goals-for", summary.goalsFor);
+  setElementText("stat-goals-against", summary.goalsAgainst);
+  setElementText("stat-win-rate", `${summary.winRate}%`);
+  renderMatchHistory();
+
+  const topContainer = document.getElementById("top-club-cards");
+  if (!topContainer) return;
+  const uniquePlayers = Array.from(new Set(state.clubIds)).map(getPlayerById).filter(Boolean).sort((a, b) => b.rating - a.rating).slice(0, TOP_CARDS_LIMIT);
+  topContainer.innerHTML = "";
+
+  if (uniquePlayers.length === 0) {
+    topContainer.innerHTML = `<div class="empty-state">Откройте паки, чтобы собрать топ-карты клуба.</div>`;
+    return;
+  }
+  uniquePlayers.forEach((player) => topContainer.appendChild(createPlayerCardElement(player)));
+}
+
+function playMatch() {
+  const activeEntries = getActiveSquadPlayers();
+  if (activeEntries.length < 11) return;
+  const oppKey = document.getElementById("opponent-select").value;
+  const opponent = OPPONENTS[oppKey] || OPPONENTS.amateur;
+  startMatchSimulationModal({ isTournament: false, opponent });
+}
+
+function updateHeaderUI() {
+  setElementText("coins-display", state.coins);
+  setElementText("home-hud-coins", state.coins);
+  setElementText("home-hud-gems", state.gems ?? 0);
+
+  document.querySelectorAll(".open-pack-btn").forEach((btn) => {
+    const cfg = PACK_CONFIG[btn.dataset.pack];
+    if (cfg) btn.disabled = state.coins < cfg.cost;
+  });
+
+  document.querySelectorAll(".craft-btn").forEach((btn) => {
+    const cfg = CRAFT_CONFIG[btn.dataset.craft];
+    if (cfg) btn.disabled = state.coins < cfg.cost;
+  });
+
+  const retryBtn = document.getElementById("modal-buy-again-btn");
+  if (retryBtn && lastRevealSession && typeof lastRevealSession.cost === "number") {
+    retryBtn.disabled = state.coins < lastRevealSession.cost;
+  }
+
+  if (activeTab === "home") renderHomeTab();
+}
+
+function switchTab(tabName, options = {}) {
   activeTab = tabName;
   document.querySelectorAll(".tab-panel").forEach((panel) => {
     panel.classList.toggle("active", panel.id === `tab-${tabName}`);
   });
 
   if (tabName === "home") renderHomeTab();
-  else if (tabName === "club") setClubSubview(clubSubview);
-  else if (tabName === "matches") renderMatchesTab();
-  else if (tabName === "stats") renderStatsTab();
+  else if (tabName === "club") setClubSubview(options.clubSubview || "hub");
+  else if (tabName === "matches") {
+    setMatchSubView("hub");
+    renderMatchesTab();
+  } else if (tabName === "stats") renderStatsTab();
 }
 
-function resetAllState() {
-  clearMatchSimTimer();
-  activeMatchSim = null;
+function addTestCoins() {
+  state.coins += TEST_COINS_BONUS;
+  saveState();
+  updateHeaderUI();
+}
+
+function resetGameState() {
+  closeRevealModal();
+  closeMatchSimModal();
+  closePlayerPicker();
+  lastRevealSession = null;
   lastCompletedMatchView = null;
+  activeCupId = DEFAULT_CUP_ID;
+  matchNavState.view = "hub";
+  matchNavState.inspectedCupId = null;
+  matchNavState.enrolledCups = {};
+
   localStorage.removeItem("fut_pack_state");
   state = {
     coins: STARTING_COINS,
+    gems: STARTING_GEMS,
     clubIds: [],
     formation: DEFAULT_FORMATION_KEY,
     squad: createEmptySquad(DEFAULT_FORMATION_KEY),
@@ -2466,131 +2520,117 @@ function resetAllState() {
     tournament: createFreshTournament(),
     cups: normalizeCupsState(null, null)
   };
-  matchNavState.view = "hub";
-  matchNavState.inspectedCupId = null;
-  matchNavState.enrolledCups = {};
-  lastRevealSession = null;
-  clubPage = 1;
+
+  filters = { position: "ALL", rarity: "all" };
+  document.getElementById("filter-position").value = "ALL";
+  document.getElementById("filter-rarity").value = "all";
+  document.getElementById("match-result").classList.add("hidden");
+  document.getElementById("match-result").innerHTML = "";
+
   markClubDirty();
-
-  closeRevealModal();
-  closeSlotPicker();
-  document.getElementById("match-sim-modal")?.classList.add("hidden");
-  const matchResultEl = document.getElementById("match-result");
-  if (matchResultEl) {
-    matchResultEl.classList.add("hidden");
-    matchResultEl.innerHTML = "";
-  }
-
-  saveState();
   updateHeaderUI();
+  renderClub(true);
   renderSquad();
   renderMatchesTab();
   renderStatsTab();
-  setClubSubview("hub");
-  renderHomeTab();
+  switchTab("home");
 }
 
-function updateHeaderUI() {
-  setElementText("coins-display", state.coins);
-
-  document.querySelectorAll(".open-pack-btn").forEach((btn) => {
-    const cost = PACK_CONFIG[btn.dataset.pack]?.cost ?? 0;
-    btn.disabled = state.coins < cost;
+function bindEvents() {
+  document.getElementById("logo-home-btn")?.addEventListener("click", () => switchTab("home"));
+  document.querySelectorAll("[data-go-home]").forEach((btn) => {
+    btn.addEventListener("click", () => switchTab("home"));
   });
 
-  document.querySelectorAll(".craft-btn").forEach((btn) => {
-    const cost = CRAFT_CONFIG[btn.dataset.craft]?.cost ?? 0;
-    btn.disabled = state.coins < cost;
+  document.getElementById("home-cta-club")?.addEventListener("click", () => switchTab("club", { clubSubview: "hub" }));
+  document.getElementById("home-cta-matches")?.addEventListener("click", () => switchTab("matches"));
+  document.getElementById("home-cta-stats")?.addEventListener("click", () => switchTab("stats"));
+  document.getElementById("home-cta-packs")?.addEventListener("click", () => switchTab("packs"));
+
+  document.querySelectorAll(".open-pack-btn").forEach((btn) => btn.addEventListener("click", () => openPack(btn.dataset.pack)));
+  document.querySelectorAll(".craft-btn").forEach((btn) => btn.addEventListener("click", () => craftGuaranteedRarity(btn.dataset.craft)));
+
+  document.getElementById("add-coins-btn")?.addEventListener("click", addTestCoins);
+  document.getElementById("reset-state-btn")?.addEventListener("click", resetGameState);
+
+  document.getElementById("open-squad-subview-btn")?.addEventListener("click", () => setClubSubview("squad"));
+  document.getElementById("open-cards-subview-btn")?.addEventListener("click", () => setClubSubview("cards"));
+  document.getElementById("back-from-squad-btn")?.addEventListener("click", () => setClubSubview("hub"));
+  document.getElementById("back-from-cards-btn")?.addEventListener("click", () => setClubSubview("hub"));
+  document.getElementById("go-to-squad-from-matches-btn")?.addEventListener("click", () => switchTab("club", { clubSubview: "squad" }));
+
+  document.getElementById("filter-position")?.addEventListener("change", (e) => {
+    filters.position = e.target.value;
+    renderClub(true);
+  });
+  document.getElementById("filter-rarity")?.addEventListener("change", (e) => {
+    filters.rarity = e.target.value;
+    renderClub(true);
   });
 
-  const buyAgainBtn = document.getElementById("modal-buy-again-btn");
-  if (buyAgainBtn && lastRevealSession && typeof lastRevealSession.cost === "number") {
-    buyAgainBtn.disabled = state.coins < lastRevealSession.cost;
-  }
+  document.getElementById("formation-select")?.addEventListener("change", (e) => handleFormationChange(e.target.value));
+  document.getElementById("auto-build-btn")?.addEventListener("click", autoBuildSquad);
+  document.getElementById("clear-squad-btn")?.addEventListener("click", clearSquad);
 
-  renderHomeTab();
+  document.getElementById("close-picker-btn")?.addEventListener("click", closePlayerPicker);
+  document.getElementById("picker-backdrop")?.addEventListener("click", closePlayerPicker);
+  document.getElementById("remove-from-slot-btn")?.addEventListener("click", removePlayerFromActiveSlot);
+
+  document.getElementById("play-match-btn")?.addEventListener("click", playMatch);
+  document.getElementById("opponent-select")?.addEventListener("change", () => {
+    const activeEntries = getActiveSquadPlayers();
+    updateMatchScoutingCard(activeEntries.length, calculateSquadOVR(activeEntries), calculateTotalChemistry(activeEntries));
+  });
+
+  bindMatchSubNavigation();
+  document.getElementById("play-tournament-match-btn")?.addEventListener("click", playTournamentRound);
+  document.getElementById("restart-tournament-btn")?.addEventListener("click", restartTournament);
+  document.getElementById("cup-autobuild-btn")?.addEventListener("click", () => autoBuildSquadForCup(activeCupId));
+  document.getElementById("brief-autobuild-btn")?.addEventListener("click", () => autoBuildSquadForCup(matchNavState.inspectedCupId || activeCupId));
+
+  document.getElementById("close-reveal-modal-btn")?.addEventListener("click", closeRevealModal);
+  document.getElementById("reveal-modal-backdrop")?.addEventListener("click", closeRevealModal);
+  document.getElementById("modal-done-btn")?.addEventListener("click", closeRevealModal);
+  document.getElementById("modal-reveal-all-btn")?.addEventListener("click", revealAllModalCards);
+  document.getElementById("modal-buy-again-btn")?.addEventListener("click", () => {
+    if (lastRevealSession && typeof lastRevealSession.retryAction === "function") {
+      lastRevealSession.retryAction();
+    }
+  });
+
+  document.getElementById("close-match-sim-btn")?.addEventListener("click", closeMatchSimModal);
+  document.getElementById("match-sim-backdrop")?.addEventListener("click", closeMatchSimModal);
+  document.getElementById("match-sim-done-btn")?.addEventListener("click", closeMatchSimModal);
+  document.getElementById("match-skip-btn")?.addEventListener("click", () => finishMatchSimulation(true));
+  document.getElementById("match-speed-1x-btn")?.addEventListener("click", () => setMatchSimSpeed(1));
+  document.getElementById("match-speed-2x-btn")?.addEventListener("click", () => setMatchSimSpeed(2));
+
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") {
+      if (!document.getElementById("match-sim-modal")?.classList.contains("hidden")) closeMatchSimModal();
+      else if (!document.getElementById("pack-reveal-modal")?.classList.contains("hidden")) closeRevealModal();
+      else if (!document.getElementById("player-picker-modal")?.classList.contains("hidden")) closePlayerPicker();
+    }
+  });
 }
 
-document.querySelectorAll("[data-go-home]").forEach((btn) => btn.addEventListener("click", () => switchTab("home")));
-document.getElementById("logo-home-btn")?.addEventListener("click", () => switchTab("home"));
-document.getElementById("home-cta-packs")?.addEventListener("click", () => switchTab("packs"));
-document.getElementById("home-cta-club")?.addEventListener("click", () => { clubSubview = "hub"; switchTab("club"); });
-document.getElementById("home-cta-matches")?.addEventListener("click", () => { matchNavState.view = "hub"; switchTab("matches"); });
-document.getElementById("home-cta-stats")?.addEventListener("click", () => switchTab("stats"));
+function registerServiceWorker() {
+  if (!("serviceWorker" in navigator)) return;
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./sw.js").catch(() => {});
+  });
+}
 
-document.getElementById("open-squad-subview-btn")?.addEventListener("click", () => setClubSubview("squad"));
-document.getElementById("open-cards-subview-btn")?.addEventListener("click", () => setClubSubview("cards"));
-document.getElementById("back-from-squad-btn")?.addEventListener("click", () => setClubSubview("hub"));
-document.getElementById("back-from-cards-btn")?.addEventListener("click", () => setClubSubview("hub"));
-document.getElementById("go-to-squad-from-matches-btn")?.addEventListener("click", () => { switchTab("club"); setClubSubview("squad"); });
+function init() {
+  renderHomeMenuArtworks();
+  renderPackArtworks();
+  bindEvents();
+  updateHeaderUI();
+  renderHomeTab();
+  renderSquad();
+  renderMatchesTab();
+  renderStatsTab();
+  registerServiceWorker();
+}
 
-document.getElementById("add-coins-btn")?.addEventListener("click", () => { state.coins += TEST_COINS_BONUS; saveState(); updateHeaderUI(); });
-document.getElementById("reset-state-btn")?.addEventListener("click", resetAllState);
-
-document.querySelectorAll(".open-pack-btn").forEach((btn) => btn.addEventListener("click", () => openPack(btn.dataset.pack)));
-document.querySelectorAll(".craft-btn").forEach((btn) => btn.addEventListener("click", () => craftGuaranteedRarity(btn.dataset.craft)));
-
-document.getElementById("filter-position")?.addEventListener("change", (e) => { filters.position = e.target.value; clubPage = 1; renderClub(true); });
-document.getElementById("filter-rarity")?.addEventListener("change", (e) => { filters.rarity = e.target.value; clubPage = 1; renderClub(true); });
-document.getElementById("formation-select")?.addEventListener("change", (e) => changeFormation(e.target.value));
-
-document.getElementById("auto-build-btn")?.addEventListener("click", autoBuildSquad);
-document.getElementById("clear-squad-btn")?.addEventListener("click", clearSquad);
-document.getElementById("opponent-select")?.addEventListener("change", () => renderMatchesTab());
-document.getElementById("play-match-btn")?.addEventListener("click", simulateMatch);
-document.getElementById("play-tournament-match-btn")?.addEventListener("click", playTournamentRound);
-document.getElementById("restart-tournament-btn")?.addEventListener("click", restartTournament);
-document.getElementById("cup-autobuild-btn")?.addEventListener("click", () => autoBuildSquadForCup(activeCupId));
-
-document.getElementById("close-match-sim-btn")?.addEventListener("click", closeMatchSimModal);
-document.getElementById("match-sim-backdrop")?.addEventListener("click", closeMatchSimModal);
-document.getElementById("match-sim-done-btn")?.addEventListener("click", closeMatchSimModal);
-document.getElementById("match-skip-btn")?.addEventListener("click", finalizeMatchSimulation);
-
-document.getElementById("match-speed-1x-btn")?.addEventListener("click", () => {
-  if (activeMatchSim) activeMatchSim.speed = 1;
-  document.getElementById("match-speed-1x-btn").className = "btn-small active-speed";
-  document.getElementById("match-speed-2x-btn").className = "btn-ghost";
-});
-document.getElementById("match-speed-2x-btn")?.addEventListener("click", () => {
-  if (activeMatchSim) activeMatchSim.speed = 2;
-  document.getElementById("match-speed-2x-btn").className = "btn-small active-speed";
-  document.getElementById("match-speed-1x-btn").className = "btn-ghost";
-});
-
-document.getElementById("close-picker-btn")?.addEventListener("click", closeSlotPicker);
-document.getElementById("picker-backdrop")?.addEventListener("click", closeSlotPicker);
-document.getElementById("remove-from-slot-btn")?.addEventListener("click", clearActiveSlot);
-
-document.getElementById("close-reveal-modal-btn")?.addEventListener("click", closeRevealModal);
-document.getElementById("reveal-modal-backdrop")?.addEventListener("click", closeRevealModal);
-document.getElementById("modal-done-btn")?.addEventListener("click", closeRevealModal);
-document.getElementById("modal-reveal-all-btn")?.addEventListener("click", revealAllModalCards);
-document.getElementById("modal-buy-again-btn")?.addEventListener("click", () => {
-  if (!lastRevealSession || typeof lastRevealSession.retryAction !== "function") return;
-  if (typeof lastRevealSession.cost === "number" && state.coins < lastRevealSession.cost) return;
-  closeRevealModal();
-  lastRevealSession.retryAction();
-});
-
-document.addEventListener("keydown", (e) => {
-  if (e.key === "Escape") {
-    const pickerModal = document.getElementById("player-picker-modal");
-    const revealModal = document.getElementById("pack-reveal-modal");
-    const matchSimModal = document.getElementById("match-sim-modal");
-
-    if (pickerModal && !pickerModal.classList.contains("hidden")) closeSlotPicker();
-    else if (matchSimModal && !matchSimModal.classList.contains("hidden")) closeMatchSimModal();
-    else if (revealModal && !revealModal.classList.contains("hidden")) closeRevealModal();
-  }
-});
-
-bindMatchSubNavigation();
-renderPackArtworks();
-updateHeaderUI();
-renderSquad();
-renderMatchesTab();
-renderStatsTab();
-setClubSubview("hub");
-switchTab("home");
+init();
