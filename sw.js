@@ -1,4 +1,4 @@
-const CACHE_VERSION = "fut-pack-v1";
+const CACHE_VERSION = "fut-pack-v2";
 const STATIC_CACHE = `fut-static-${CACHE_VERSION}`;
 const RUNTIME_CACHE = `fut-runtime-${CACHE_VERSION}`;
 
